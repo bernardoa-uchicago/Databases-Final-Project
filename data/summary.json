@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-19 17:50:32",
+  "customers": 10000,
+  "items": 5000,
+  "item_variants": 24694,
+  "orders": 100006,
+  "order_items": 189401,
+  "payments": 107555,
+  "shipments": 96764,
+  "returns": 5557,
+  "return_items": 6011,
+  "carts": 129892,
+  "cart_items": 246082,
+  "sessions": 255894,
+  "events": 720525,
+  "item_spec": 5000,
+  "sarah_customer_id": 1
+}

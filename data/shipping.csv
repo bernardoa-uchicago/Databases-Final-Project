@@ -1,0 +1,5 @@
+shipping_id,name,base_fee,min_days,max_days
+1,Standard,5.99,4,6
+2,Economy,3.99,6,10
+3,Expedited,12.99,2,3
+4,Overnight,24.99,1,1

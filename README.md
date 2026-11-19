@@ -2,12 +2,12 @@
 
 The backend of an e-commerce platform built with four databases. Each one does the job it is best at.
 
-| Database | Version | What it stores |
-|---|---|---|
-| MySQL | 8.0 | customers, addresses, payment methods (tokens only), items, variants and stock, sessions, carts, orders, payments, shipments, returns |
-| MongoDB | 7.0 | `item_spec` (attributes that are different for each category), `events` (views, searches, clicks, cart actions) |
-| Redis | 7.2 | live sessions, cart copies, stock counters, recently viewed items |
-| Neo4j | 5.x | customers, items, categories, PURCHASED / VIEWED / BOUGHT_WITH relationships |
+| Database | Version | What it stores                                                                                                                        |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| MySQL    | 8.0     | customers, addresses, payment methods (tokens only), items, variants and stock, sessions, carts, orders, payments, shipments, returns |
+| MongoDB  | 7.0     | `item_spec` (attributes that are different for each category), `events` (views, searches, clicks, cart actions)                       |
+| Redis    | 7.2     | live sessions, cart copies, stock counters, recently viewed items                                                                     |
+| Neo4j    | 5.x     | customers, items, categories, PURCHASED / VIEWED / BOUGHT_WITH relationships                                                          |
 
 All databases use the same IDs (`customer_id`, `item_id`, `variant_id`, `order_id`, `category_id`).
 Sarah from the project story is **customer_id = 1**.
@@ -59,20 +59,15 @@ Use `--seed` for a different (but repeatable) dataset.
 
 Typical volumes:
 
-| Data | Rows |
-|---|---|
-| customers | 10,000 |
-| items / variants | 5,000 / ~25,000 |
+| Data                 | Rows                |
+| -------------------- | ------------------- |
+| customers            | 10,000              |
+| items / variants     | 5,000 / ~25,000     |
 | orders / order lines | ~100,000 / ~190,000 |
-| carts / cart lines | ~130,000 / ~250,000 |
-| sessions | ~250,000 |
-| events (MongoDB) | ~720,000 |
-| returns | ~5,500 |
-
-Sarah (customer 1) has 6 orders in the last 12 months (one with headphones, a dress and a vase),
-2 returns (a refund with a restocking fee and an exchange of the dress for size M),
-views in the last six months, 11 searches in the last 30 days at different times of day,
-an abandoned cart on mobile and an active cart started on the tablet and continued on the laptop.
+| carts / cart lines   | ~130,000 / ~250,000 |
+| sessions             | ~250,000            |
+| events (MongoDB)     | ~720,000            |
+| returns              | ~5,500              |
 
 ## 4. Load the databases
 
@@ -101,17 +96,20 @@ USE ecommerce;
 SELECT COUNT(*) FROM orders;
 SELECT * FROM orders WHERE customer_id = 1;
 ```
+
 ```
 // MongoDB (mongosh)
 use ecommerce
 db.events.countDocuments()
 db.item_spec.findOne({ item_id: 2 })
 ```
+
 ```
 # Redis
 HGETALL cart:1
 LRANGE recent:1 0 4
 ```
+
 ```
 // Neo4j (browser at http://localhost:7474)
 MATCH (c:Customer {customer_id: 1})-[:PURCHASED]->(i:Item) RETURN c, i;
