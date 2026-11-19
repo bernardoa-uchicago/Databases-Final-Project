@@ -5,6 +5,7 @@ python loaders/load_mysql.py --with-indexes  # also run schema/mysql_indexes.sql
 python loaders/load_mysql.py --indexes-only  # only add the extra indexes (after measuring "before")
 """
 import argparse
+from getpass import getpass
 import os
 import time
 
@@ -26,7 +27,10 @@ def run_sql_file(cur, path):
 
 
 def main(with_indexes=False, indexes_only=False):
-    conn = mysql.connector.connect(**config.MYSQL, allow_local_infile=False, autocommit=False)
+    settings = config.MYSQL.copy()
+    if settings["password"] is None:
+        settings["password"] = getpass(f"MySQL password for {settings['user']}: ")
+    conn = mysql.connector.connect(**settings, allow_local_infile=False, autocommit=False)
     cur = conn.cursor()
     if not indexes_only:
         run_sql_file(cur, os.path.join(ROOT, "schema", "mysql_schema.sql"))

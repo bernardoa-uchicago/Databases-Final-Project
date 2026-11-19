@@ -38,7 +38,8 @@ docker compose up -d
 ```
 
 **Option B, local installs:** install MySQL 8.0, MongoDB 7.0, Redis 7.2 and Neo4j 5, start them, and
-put your passwords in `config.py` (defaults: MySQL `root` / `password`, Neo4j `neo4j` / `password123`).
+use your existing MySQL password when prompted by the loader (default user: `root`).
+Neo4j defaults to `neo4j` / `password123`; change it in `config.py` or with `NEO4J_PASSWORD`.
 
 ## 2. Install the Python packages (Python 3.10+)
 
@@ -74,6 +75,11 @@ Typical volumes:
 ```
 python loaders/load_all.py
 ```
+
+If `MYSQL_PASSWORD` is not set, the loader asks for the MySQL password in the terminal
+without displaying what you type. This also works with `python loaders/load_mysql.py`
+and its index options. For unattended runs, set `MYSQL_PASSWORD` in the environment.
+For the Docker setup above, the MySQL password is `password`.
 
 This loads everything **without** the extra task indexes, so you can measure the "before" runtimes.
 Then add the indexes and measure again:
