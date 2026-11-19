@@ -1,0 +1,4 @@
+mysql-connector-python>=8.0
+pymongo>=4.6
+redis>=5.0
+neo4j>=5.14

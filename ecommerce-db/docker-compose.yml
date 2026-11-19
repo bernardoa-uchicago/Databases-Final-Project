@@ -1,0 +1,21 @@
+# Optional: start all four databases with one command (needs Docker Desktop).
+#   docker compose up -d
+# The passwords match config.py.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    ports: ["3306:3306"]
+  mongo:
+    image: mongo:7.0
+    ports: ["27017:27017"]
+  redis:
+    image: redis:7.2
+    ports: ["6379:6379"]
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/password123
+      NEO4J_server_memory_heap_max__size: 2G
+    ports: ["7474:7474", "7687:7687"]
