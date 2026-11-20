@@ -121,6 +121,56 @@ LRANGE recent:1 0 4
 MATCH (c:Customer {customer_id: 1})-[:PURCHASED]->(i:Item) RETURN c, i;
 ```
 
+## 6. Test all 13 Part 2 tasks (Part 3 performance evaluation)
+
+With all four databases already loaded, run:
+
+```sh
+./scripts/test_part3.sh
+```
+
+The script prompts for the MySQL password with hidden input unless `MYSQL_PASSWORD`
+is set. It uses the other connection settings in `config.py`. Activate your Python
+environment first, or set `PYTHON` to its interpreter path.
+
+The runner checks the loaded dataset meets the required scale, then runs each task
+three times and reports its median runtime against the two-second target. It fetches
+the complete results, including the Redis/MySQL join for Task 3, inside the timer.
+Connections, file writes, and execution-plan collection are outside the timer.
+Queries and application code live in `benchmarks/run_part3.py`; these were not
+previously implemented in the repository.
+
+Results go into a new timestamped directory under `benchmark-results/`:
+
+- `report.md`: runtime table, slow-task recommendations, and interpretation notes.
+- `metadata.json`: dataset counts and fixed date cutoffs for this run.
+- `baseline/summary.json`: all three timings and each median.
+- `baseline/task_XX_results.json`: full output for each query.
+- `baseline/task_XX_plans.json`: query text/parameters and MySQL `EXPLAIN FORMAT=JSON`,
+  MongoDB `executionStats`, or Neo4j `PROFILE`. Redis has no execution plan; its
+  commands and complexity are recorded instead.
+- `baseline/indexes.json`: indexes present during measurement.
+
+To measure before and after adding the project's optimization indexes:
+
+```sh
+./scripts/test_part3.sh --optimize
+```
+
+This adds missing indexes from the project (plus `cart(created_time)` for Task 11),
+keeps them installed, and repeats all 13 tasks into an `optimized/` directory.
+Baseline uses whatever indexes already exist; the runner never drops indexes,
+reloads data, or claims an unindexed baseline if indexes were already installed.
+Slow queries also get follow-up proposals; an index pass may not resolve every
+slow aggregation or graph traversal. Inspect the saved plan evidence before
+choosing further changes.
+
+Use `--verify-data` to also run the existing checks on generated data files, and
+`--output path/to/new-directory` to choose a results directory. Relative date windows
+use the current time, so regenerate and reload stale data before evaluation.
+The script exits with status 1 if a task fails, a plan cannot be collected, or a
+final median exceeds two seconds; otherwise it exits with status 0.
+
 ## Notes on names
 
 Table names follow our final ERD. Small changes: `order` and `return` are called `orders` and `returns`
