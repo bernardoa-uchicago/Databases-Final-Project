@@ -1,0 +1,8 @@
+Received notification from DBMS server: <GqlStatusObject gql_status='01N00', status_description='warn: feature deprecated. CALL subquery without a variable scope clause is deprecated. Use CALL (n) { ... }', position=<SummaryInputPosition line=1, column=11, offset=10>, raw_classification='DEPRECATION', classification=<NotificationClassification.DEPRECATION: 'DEPRECATION'>, raw_severity='WARNING', severity=<NotificationSeverity.WARNING: 'WARNING'>, diagnostic_record={'_classification': 'DEPRECATION', '_severity': 'WARNING', '_position': {'offset': 10, 'line': 1, 'column': 11}, 'OPERATION': '', 'OPERATION_CODE': '0', 'CURRENT_SCHEMA': '/'}> for query: 'MATCH (n) CALL { WITH n DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS'
+  neo4j Category           16  (0.0s)
+  neo4j CHILD_OF           16  (0.0s)
+  neo4j Item             5000  (0.9s)
+  neo4j Customer        10000  (0.2s)
+  neo4j PURCHASED      183882  (6.1s)
+  neo4j BOUGHT_WITH    104659  (2.3s)
+  neo4j VIEWED         280619  (8.1s)
