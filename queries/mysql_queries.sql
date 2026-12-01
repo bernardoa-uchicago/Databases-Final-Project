@@ -1,10 +1,5 @@
 USE ecommerce;
 
--- Q3
-SELECT item.name, item_variant.color, item_variant.size, item_variant.stock_quantity
-FROM item_variant JOIN item ON item_variant.item_id = item.item_id
-                 WHERE item_variant.stock_quantity < 5;
-
 -- Q7
 SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, COUNT(cart_item.variant_id) AS num_items
 FROM cart JOIN cart_item ON cart.cart_id = cart_item.cart_id
@@ -54,3 +49,17 @@ FROM (
          WHERE customer_id = (SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com')
            AND status != 'cancelled'
      ) AS dates_table;
+
+-- Q11
+SELECT 100 * SUM(orders.cart_id IS NULL) / COUNT(*) AS pct_non_order_carts
+FROM cart LEFT JOIN orders  ON orders.cart_id = cart.cart_id
+WHERE cart.created_time >= NOW() - INTERVAL 30 DAY;
+
+-- Q13
+SELECT customer.customer_id,
+       CONCAT(customer.first_name, ' ', customer.last_name) AS name,
+       DATEDIFF(NOW(), MAX(orders.placed_at)) AS days_since_last_purchase,
+       COUNT(orders.order_id) AS total_orders
+FROM customer LEFT JOIN orders ON orders.customer_id = customer.customer_id
+WHERE orders.status != 'cancelled'
+GROUP BY customer.customer_id, customer.first_name, customer.last_name;

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 mysql_db = mysql.connector.connect(host="127.0.0.1", user="root", password="password", database="ecommerce")
 mongo_db = MongoClient("localhost", 27017)["ecommerce"]
+
 '''
 # Q2
 cur = mysql_db.cursor()
@@ -24,7 +25,25 @@ pipeline = [
 for row in mongo_db.events.aggregate(pipeline):
     print(row["last_viewed"], row["_id"], row["item"][0]["name"])
 '''
+# Q3
+redis_db = redis.Redis(host="localhost", port=6379, db=0, decode_responses=True)
+keys = list(redis_db.scan_iter(match="stock:*"))
+values = redis_db.mget(keys)
+low_stock = {}
+for key, value in zip(keys, values):
+    stock = int(value)
+    if stock < 5:
+        variant_id = int(key.split(":")[1])
+        low_stock[variant_id] = stock
 
+cur = mysql_db.cursor(dictionary=True)
+id_list = ",".join(str(v) for v in low_stock)
+cur.execute(f"SELECT item_variant.variant_id, item.name, item_variant.size, item_variant.color \
+FROM item_variant JOIN item ON item.item_id = item_variant.item_id \
+WHERE item_variant.variant_id IN ({id_list})")
+
+for row in cur.fetchall():
+    print(low_stock[row["variant_id"]], row["name"], row["size"], row["color"])
 '''
 # Q6
 cur = mysql_db.cursor()
