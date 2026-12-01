@@ -7,7 +7,6 @@ from datetime import datetime, timedelta
 mysql_db = mysql.connector.connect(host="127.0.0.1", user="root", password="password", database="ecommerce")
 mongo_db = MongoClient("localhost", 27017)["ecommerce"]
 
-'''
 # Q2
 cur = mysql_db.cursor()
 cur.execute("SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com'")
@@ -24,7 +23,7 @@ pipeline = [
 ]
 for row in mongo_db.events.aggregate(pipeline):
     print(row["last_viewed"], row["_id"], row["item"][0]["name"])
-'''
+
 # Q3
 redis_db = redis.Redis(host="localhost", port=6379, db=0, decode_responses=True)
 keys = list(redis_db.scan_iter(match="stock:*"))
@@ -44,7 +43,7 @@ WHERE item_variant.variant_id IN ({id_list})")
 
 for row in cur.fetchall():
     print(low_stock[row["variant_id"]], row["name"], row["size"], row["color"])
-'''
+
 # Q6
 cur = mysql_db.cursor()
 cur.execute("SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com'")
@@ -67,4 +66,4 @@ pipeline = [
 ]
 for row in mongo_db.events.aggregate(pipeline):
     print(row["_id"]["term"], row["_id"]["period"], row["count"])
-'''
+
