@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Nordic Nest Classic Pendant Lamp",
+    "status": "refunded",
+    "amount": 129.52,
+    "fee": 22.86,
+    "quantity": 1
+  },
+  {
+    "name": "Aqua Breeze Summer Dress",
+    "status": "in_transit",
+    "amount": 0.00,
+    "fee": 0.00,
+    "quantity": 1
+  }
+]
