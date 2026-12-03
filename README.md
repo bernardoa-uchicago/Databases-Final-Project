@@ -37,8 +37,12 @@ docker-compose.yml           optional: starts all four databases
 docker compose up -d
 ```
 
+Docker publishes MySQL on host port `3307`, which is also the Python scripts' default.
+For a fresh Docker setup, the MySQL `root` password is `password`. Enter it when the loader prompts you.
+
 **Option B, local installs:** install MySQL 8.0, MongoDB 7.0, Redis 7.2 and Neo4j 5, start them, and
 use your existing MySQL password when prompted by the loader (default user: `root`).
+If your local MySQL uses port `3306`, run `export MYSQL_PORT=3306` before running the Python scripts or benchmark.
 Neo4j defaults to `neo4j` / `password123`; change it in `config.py` or with `NEO4J_PASSWORD`.
 
 ## 2. Install the Python packages (Python 3.10+)
@@ -135,14 +139,19 @@ environment first, or set `PYTHON` to its interpreter path.
 
 The runner checks the loaded dataset meets the required scale, then runs each task
 three times and reports its median runtime against the two-second target. It fetches
-the complete results, including the Redis/MySQL join for Task 3, inside the timer.
-Connections, file writes, and execution-plan collection are outside the timer.
-Queries and application code live in `benchmarks/run_part3.py`; these were not
-previously implemented in the repository.
+the complete results, including cross-store queries and the application code that joins their results,
+inside the timer. Connections, file writes, and execution-plan collection are
+outside the timer.
+
+The runner reads `queries/mysql_queries.sql` and `queries/neo4j_queries.cypher` when
+it starts. Keep the SQL task labels (such as `-- Q13`) and one runnable Cypher
+statement for Q12. Changes to those statements take effect on the next run.
+Update the Python implementations in `benchmarks/run_part3.py` when MongoDB or
+cross-store query logic in the Part 2 files changes.
 
 Results go into a new timestamped directory under `benchmark-results/`:
 
-- `report.md`: runtime table, slow-task recommendations, and interpretation notes.
+- `report.md`: stores used, median runtimes in milliseconds, final status, and slow-task plan notes.
 - `metadata.json`: dataset counts and fixed date cutoffs for this run.
 - `baseline/summary.json`: all three timings and each median.
 - `baseline/task_XX_results.json`: full output for each query.

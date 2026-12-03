@@ -1,0 +1,123 @@
+[
+  {
+    "order_id": 1,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Marea Lite Oxford Shirt",
+    "brand": "Marea",
+    "description": "Marea Lite Oxford Shirt. A shirt from Marea.",
+    "size": "S",
+    "color": "black"
+  },
+  {
+    "order_id": 1,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Summit Everyday Insulated Bottle",
+    "brand": "Summit",
+    "description": "Summit Everyday Insulated Bottle. A water bottle from Summit.",
+    "size": "500 ml",
+    "color": "beige"
+  },
+  {
+    "order_id": 2,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Nordic Nest Classic Pendant Lamp",
+    "brand": "Nordic Nest",
+    "description": "Nordic Nest Classic Pendant Lamp. A lamp from Nordic Nest.",
+    "size": "One Size",
+    "color": "beige"
+  },
+  {
+    "order_id": 2,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Nordic Nest Classic Pendant Lamp",
+    "brand": "Nordic Nest",
+    "description": "Nordic Nest Classic Pendant Lamp. A lamp from Nordic Nest.",
+    "size": "One Size",
+    "color": "beige"
+  },
+  {
+    "order_id": 3,
+    "payment_method": "credit_card",
+    "shipping_option": "Economy",
+    "status": "delivered",
+    "name": "BassCore Eco Mini Speaker",
+    "brand": "BassCore",
+    "description": "BassCore Eco Mini Speaker. A speaker from BassCore.",
+    "size": "One Size",
+    "color": "beige"
+  },
+  {
+    "order_id": 4,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Terra Walk Eco Sandals",
+    "brand": "Terra Walk",
+    "description": "Terra Walk Eco Sandals. A shoe from Terra Walk.",
+    "size": "41",
+    "color": "navy blue"
+  },
+  {
+    "order_id": 5,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Summit Signature Travel Yoga Mat",
+    "brand": "Summit",
+    "description": "Summit Signature Travel Yoga Mat. A yoga mat from Summit.",
+    "size": "One Size",
+    "color": "aqua blue"
+  },
+  {
+    "order_id": 5,
+    "payment_method": "bank_account",
+    "shipping_option": "Standard",
+    "status": "delivered",
+    "name": "Nordic Nest Everyday Outdoor Cushion",
+    "brand": "Nordic Nest",
+    "description": "Nordic Nest Everyday Outdoor Cushion. A cushion from Nordic Nest.",
+    "size": "50x50 cm",
+    "color": "aqua blue"
+  },
+  {
+    "order_id": 6,
+    "payment_method": "credit_card",
+    "shipping_option": "Expedited",
+    "status": "delivered",
+    "name": "SoundWave Pro Wireless Headphones",
+    "brand": "SoundWave",
+    "description": "SoundWave Pro Wireless Headphones. A headphone from SoundWave.",
+    "size": "One Size",
+    "color": "black"
+  },
+  {
+    "order_id": 6,
+    "payment_method": "credit_card",
+    "shipping_option": "Expedited",
+    "status": "delivered",
+    "name": "Aqua Breeze Summer Dress",
+    "brand": "Marea",
+    "description": "Aqua Breeze Summer Dress. A dresse from Marea.",
+    "size": "S",
+    "color": "aqua blue"
+  },
+  {
+    "order_id": 6,
+    "payment_method": "credit_card",
+    "shipping_option": "Expedited",
+    "status": "delivered",
+    "name": "Terra Ceramic Vase",
+    "brand": "Kiln & Co",
+    "description": "Terra Ceramic Vase. A vase from Kiln & Co.",
+    "size": "Medium",
+    "color": "sky blue"
+  }
+]

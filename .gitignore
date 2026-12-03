@@ -1,4 +1,8 @@
-/benchmark-results/
+
 
 # Generated event data exceeds GitHub's file size limit; regenerate locally.
 /data/events.jsonl
+
+# Local metadata and Python bytecode.
+.DS_Store
+__pycache__/
