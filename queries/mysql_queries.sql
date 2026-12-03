@@ -1,7 +1,7 @@
 USE ecommerce;
 
 -- Q7
-SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, COUNT(cart_item.variant_id) AS num_items
+SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, SUM(cart_item.variant_id) AS num_items
 FROM cart JOIN cart_item ON cart.cart_id = cart_item.cart_id
 WHERE cart.status = 'active'
 GROUP BY cart_item.cart_id;
@@ -23,7 +23,8 @@ JOIN shipping ON orders.shipping_id = shipping.shipping_id
 JOIN customer ON orders.customer_id = customer.customer_id
 JOIN item_variant ON item_variant.variant_id = order_item.variant_id
 JOIN item ON item_variant.item_id = item.item_id
-WHERE orders.customer_id = (SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com');
+WHERE orders.customer_id = (SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com')
+AND payment.status = 'captured';
 
 -- Q9
 SELECT item.name,

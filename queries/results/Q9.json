@@ -4,13 +4,15 @@
     "status": "refunded",
     "amount": 129.52,
     "fee": 22.86,
-    "quantity": 1
+    "quantity": 1,
+    "resolution": "refund"
   },
   {
     "name": "Aqua Breeze Summer Dress",
     "status": "in_transit",
     "amount": 0.00,
     "fee": 0.00,
-    "quantity": 1
+    "quantity": 1,
+    "resolution": "exchange"
   }
 ]

@@ -12,7 +12,7 @@ db.item_spec.find(
         "department": "fashion",
         "$or": [
             { "available_sizes": "L" },
-            { "available_colors": /blue/ }
+            { "available_colors": /blue/i }
             ]
         },
     {_id: 0, "item_id": 1, "name": 1, "attributes": 1, "available_sizes": 1, "available_colors": 1}
