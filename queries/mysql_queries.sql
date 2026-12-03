@@ -1,10 +1,10 @@
 USE ecommerce;
 
 -- Q7
-SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, SUM(cart_item.variant_id) AS num_items
+SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, SUM(cart_item.quantity) AS num_items
 FROM cart JOIN cart_item ON cart.cart_id = cart_item.cart_id
 WHERE cart.status = 'active'
-GROUP BY cart_item.cart_id;
+GROUP BY cart.cart_id;
 
 -- Q8
 SELECT orders.order_id,

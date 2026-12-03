@@ -35,11 +35,17 @@ for key, value in zip(keys, values):
         variant_id = int(key.split(":")[1])
         low_stock[variant_id] = stock
 
-cur = mysql_db.cursor(dictionary=True)
-id_list = ",".join(str(v) for v in low_stock)
-cur.execute(f"SELECT item_variant.variant_id, item.name, item_variant.size, item_variant.color \
-FROM item_variant JOIN item ON item.item_id = item_variant.item_id \
-WHERE item_variant.variant_id IN ({id_list})")
+if low_stock:
+    cur = mysql_db.cursor(dictionary=True)
+    id_list = ",".join(str(v) for v in low_stock)
+    cur.execute(f"SELECT item_variant.variant_id, item.name, item_variant.size, item_variant.color \
+    FROM item_variant JOIN item ON item.item_id = item_variant.item_id \
+    WHERE item_variant.variant_id IN ({id_list})")
+
+    for row in cur.fetchall():
+        print(low_stock[row["variant_id"]], row["name"], row["size"], row["color"])
+else:
+    print("No variants with fewer than 5 units in stock")
 
 for row in cur.fetchall():
     print(low_stock[row["variant_id"]], row["name"], row["size"], row["color"])
