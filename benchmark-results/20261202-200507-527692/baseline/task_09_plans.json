@@ -1,0 +1,252 @@
+[
+  {
+    "store": "mysql",
+    "query": "SELECT item.name,\n       returns.status,\n       return_item.amount,\n       return_item.fee,\n       return_item.quantity,\n       returns.resolution\nFROM returns JOIN return_item ON returns.return_id = return_item.return_id\nJOIN order_item ON return_item.order_item_id = order_item.order_item_id\nJOIN orders ON order_item.order_id = orders.order_id\nJOIN item_variant ON order_item.variant_id = item_variant.variant_id\nJOIN item ON item_variant.item_id = item.item_id\nWHERE orders.customer_id = (SELECT customer_id FROM customer WHERE email = %s)",
+    "parameters": [
+      "sarah.johnson@example.com"
+    ],
+    "plan": {
+      "query_block": {
+        "select_id": 1,
+        "cost_info": {
+          "query_cost": "20.62"
+        },
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "orders",
+              "access_type": "ref",
+              "possible_keys": [
+                "PRIMARY",
+                "fk_orders_customer"
+              ],
+              "key": "fk_orders_customer",
+              "used_key_parts": [
+                "customer_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "const"
+              ],
+              "rows_examined_per_scan": 6,
+              "rows_produced_per_join": 6,
+              "filtered": "100.00",
+              "using_index": true,
+              "cost_info": {
+                "read_cost": "0.25",
+                "eval_cost": "0.60",
+                "prefix_cost": "0.85",
+                "data_read_per_join": "288"
+              },
+              "used_columns": [
+                "order_id",
+                "customer_id"
+              ],
+              "attached_condition": "(`ecommerce`.`orders`.`customer_id` = (/* select#2 */ select '1' from `ecommerce`.`customer` where true))",
+              "attached_subqueries": [
+                {
+                  "dependent": false,
+                  "cacheable": true,
+                  "query_block": {
+                    "select_id": 2,
+                    "cost_info": {
+                      "query_cost": "1.00"
+                    },
+                    "table": {
+                      "table_name": "customer",
+                      "access_type": "const",
+                      "possible_keys": [
+                        "uk_customer_email"
+                      ],
+                      "key": "uk_customer_email",
+                      "used_key_parts": [
+                        "email"
+                      ],
+                      "key_length": "1022",
+                      "ref": [
+                        "const"
+                      ],
+                      "rows_examined_per_scan": 1,
+                      "rows_produced_per_join": 1,
+                      "filtered": "100.00",
+                      "using_index": true,
+                      "cost_info": {
+                        "read_cost": "0.00",
+                        "eval_cost": "0.10",
+                        "prefix_cost": "0.00",
+                        "data_read_per_join": "2K"
+                      },
+                      "used_columns": [
+                        "customer_id",
+                        "email"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "order_item",
+              "access_type": "ref",
+              "possible_keys": [
+                "PRIMARY",
+                "fk_order_item_order",
+                "fk_order_item_variant"
+              ],
+              "key": "fk_order_item_order",
+              "used_key_parts": [
+                "order_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "ecommerce.orders.order_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 11,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "2.82",
+                "eval_cost": "1.13",
+                "prefix_cost": "4.80",
+                "data_read_per_join": "271"
+              },
+              "used_columns": [
+                "order_item_id",
+                "order_id",
+                "variant_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "return_item",
+              "access_type": "ref",
+              "possible_keys": [
+                "fk_return_item_return",
+                "fk_return_item_order_item"
+              ],
+              "key": "fk_return_item_order_item",
+              "used_key_parts": [
+                "order_item_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "ecommerce.order_item.order_item_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 11,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "2.82",
+                "eval_cost": "1.13",
+                "prefix_cost": "8.76",
+                "data_read_per_join": "361"
+              },
+              "used_columns": [
+                "return_id",
+                "order_item_id",
+                "quantity",
+                "amount",
+                "fee"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "returns",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "return_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "ecommerce.return_item.return_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 11,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "2.82",
+                "eval_cost": "1.13",
+                "prefix_cost": "12.71",
+                "data_read_per_join": "11K"
+              },
+              "used_columns": [
+                "return_id",
+                "resolution",
+                "status"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "item_variant",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY",
+                "fk_variant_item"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "variant_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "ecommerce.order_item.variant_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 11,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "2.82",
+                "eval_cost": "1.13",
+                "prefix_cost": "16.67",
+                "data_read_per_join": "5K"
+              },
+              "used_columns": [
+                "variant_id",
+                "item_id"
+              ]
+            }
+          },
+          {
+            "table": {
+              "table_name": "item",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "item_id"
+              ],
+              "key_length": "4",
+              "ref": [
+                "ecommerce.item_variant.item_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 11,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "2.82",
+                "eval_cost": "1.13",
+                "prefix_cost": "20.62",
+                "data_read_per_join": "16K"
+              },
+              "used_columns": [
+                "item_id",
+                "name"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

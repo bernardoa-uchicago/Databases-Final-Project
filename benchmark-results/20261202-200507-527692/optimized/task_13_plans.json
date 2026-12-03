@@ -1,0 +1,74 @@
+[
+  {
+    "store": "mysql",
+    "query": "SELECT customer.customer_id,\n       CONCAT(customer.first_name, ' ', customer.last_name) AS name,\n       DATEDIFF(NOW(), MAX(orders.placed_at)) AS days_since_last_purchase,\n       COUNT(orders.order_id) AS total_orders\nFROM customer LEFT JOIN orders ON orders.customer_id = customer.customer_id AND orders.status != 'cancelled'\nGROUP BY customer.customer_id, customer.first_name, customer.last_name",
+    "parameters": [],
+    "plan": {
+      "query_block": {
+        "select_id": 1,
+        "cost_info": {
+          "query_cost": "39695.00"
+        },
+        "grouping_operation": {
+          "using_temporary_table": true,
+          "using_filesort": false,
+          "nested_loop": [
+            {
+              "table": {
+                "table_name": "customer",
+                "access_type": "ALL",
+                "rows_examined_per_scan": 9972,
+                "rows_produced_per_join": 9972,
+                "filtered": "100.00",
+                "cost_info": {
+                  "read_cost": "24.25",
+                  "eval_cost": "997.20",
+                  "prefix_cost": "1021.45",
+                  "data_read_per_join": "27M"
+                },
+                "used_columns": [
+                  "customer_id",
+                  "first_name",
+                  "last_name"
+                ]
+              }
+            },
+            {
+              "table": {
+                "table_name": "orders",
+                "access_type": "ref",
+                "possible_keys": [
+                  "idx_orders_customer_placed"
+                ],
+                "key": "idx_orders_customer_placed",
+                "used_key_parts": [
+                  "customer_id"
+                ],
+                "key_length": "4",
+                "ref": [
+                  "ecommerce.customer.customer_id"
+                ],
+                "rows_examined_per_scan": 11,
+                "rows_produced_per_join": 110495,
+                "filtered": "100.00",
+                "cost_info": {
+                  "read_cost": "27623.97",
+                  "eval_cost": "11049.59",
+                  "prefix_cost": "39695.01",
+                  "data_read_per_join": "5M"
+                },
+                "used_columns": [
+                  "order_id",
+                  "customer_id",
+                  "status",
+                  "placed_at"
+                ],
+                "attached_condition": "<if>(is_not_null_compl(orders), (`ecommerce`.`orders`.`status` <> 'cancelled'), true)"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]
