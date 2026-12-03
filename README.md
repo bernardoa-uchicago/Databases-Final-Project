@@ -37,8 +37,11 @@ docker-compose.yml           optional: starts all four databases
 docker compose up -d
 ```
 
+Docker publishes MySQL on host port `3307`, which is also the Python scripts' default.
+
 **Option B, local installs:** install MySQL 8.0, MongoDB 7.0, Redis 7.2 and Neo4j 5, start them, and
 use your existing MySQL password when prompted by the loader (default user: `root`).
+If your local MySQL uses port `3306`, run `export MYSQL_PORT=3306` before running the Python scripts or benchmark.
 Neo4j defaults to `neo4j` / `password123`; change it in `config.py` or with `NEO4J_PASSWORD`.
 
 ## 2. Install the Python packages (Python 3.10+)
