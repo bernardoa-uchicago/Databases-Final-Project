@@ -72,4 +72,3 @@ pipeline = [
 ]
 for row in mongo_db.events.aggregate(pipeline):
     print(row["_id"]["term"], row["_id"]["period"], row["count"])
-
