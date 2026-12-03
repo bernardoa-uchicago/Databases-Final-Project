@@ -1,0 +1,226 @@
+[
+  {
+    "task": 1,
+    "title": "Fashion products and attributes",
+    "runs_seconds": [
+      0.01422483311034739,
+      0.014923583948984742,
+      0.01429741713218391
+    ],
+    "median_seconds": 0.01429741713218391,
+    "rows": 2172,
+    "status": "PASS",
+    "recommendation": "Index item_spec.department; inspect MongoDB documents examined.",
+    "result_sha256": "29e978fdd4549f4008b2da76961f5f3518e64cf1107c3ceef05d1a51ce02a930",
+    "plan_observations": [
+      "MongoDB executionTimeMillis: 2.",
+      "MongoDB plan contains a collection scan.",
+      "MongoDB totalDocsExamined: 5000.",
+      "MongoDB totalKeysExamined: 0."
+    ]
+  },
+  {
+    "task": 2,
+    "title": "Sarah's five most recent distinct products",
+    "runs_seconds": [
+      0.17811654205434024,
+      0.17089304188266397,
+      0.16735300002619624
+    ],
+    "median_seconds": 0.17089304188266397,
+    "rows": 5,
+    "status": "PASS",
+    "recommendation": "Index events(customer_id, type, ts descending); inspect the grouping and sort.",
+    "result_sha256": "c688546e4f9acfe6734d08d98cb8ddabf8d8c183ea932b53f53403a9ce6a4d98",
+    "plan_observations": [
+      "MongoDB executionTimeMillis: 171.",
+      "MongoDB plan contains a collection scan.",
+      "MongoDB totalDocsExamined: 5.",
+      "MongoDB totalDocsExamined: 720525.",
+      "MongoDB totalKeysExamined: 0.",
+      "MongoDB totalKeysExamined: 5."
+    ]
+  },
+  {
+    "task": 3,
+    "title": "Low-stock variants (Redis + MySQL)",
+    "runs_seconds": [
+      0.11412375001236796,
+      0.1539770420640707,
+      0.1910427080001682
+    ],
+    "median_seconds": 0.1539770420640707,
+    "rows": 1984,
+    "status": "PASS",
+    "recommendation": "SCAN and MGET visit every stock key. Maintain a stock sorted set on writes and query scores below 5; batch SQL lookups.",
+    "result_sha256": "626d024fb83869421847e46596d3dd11e1c1e68802e73cb046f1127a42587bb5",
+    "plan_observations": []
+  },
+  {
+    "task": 4,
+    "title": "Fashion in blue or size L",
+    "runs_seconds": [
+      0.023556125117465854,
+      0.016431915806606412,
+      0.015694750007241964
+    ],
+    "median_seconds": 0.016431915806606412,
+    "rows": 1803,
+    "status": "PASS",
+    "recommendation": "Index item_spec.department; consider separate compound multikey indexes for colors and sizes.",
+    "result_sha256": "18e1db5cb5eb0f8a7ae1919991f6d0f7e2aeb61fc96890fd6149887b19714850",
+    "plan_observations": [
+      "MongoDB executionTimeMillis: 4.",
+      "MongoDB plan contains a collection scan.",
+      "MongoDB totalDocsExamined: 5000.",
+      "MongoDB totalKeysExamined: 0."
+    ]
+  },
+  {
+    "task": 5,
+    "title": "Product page views",
+    "runs_seconds": [
+      0.25997999985702336,
+      0.24672412499785423,
+      0.23997070803306997
+    ],
+    "median_seconds": 0.24672412499785423,
+    "rows": 5000,
+    "status": "PASS",
+    "recommendation": "Aggregation counts all view events. Maintain per-product view counters on event ingestion.",
+    "result_sha256": "b2bcc35242f164d707479a2aa7c3063193a854efbbf3ceb6fc02ac3df173fc8e",
+    "plan_observations": [
+      "MongoDB executionTimeMillis: 241.",
+      "MongoDB executionTimeMillis: 243.",
+      "MongoDB plan contains a collection scan.",
+      "MongoDB totalDocsExamined: 5000.",
+      "MongoDB totalDocsExamined: 720525.",
+      "MongoDB totalKeysExamined: 0."
+    ]
+  },
+  {
+    "task": 6,
+    "title": "Sarah's search frequency and time of day",
+    "runs_seconds": [
+      0.16816624999046326,
+      0.16460587503388524,
+      0.16044799983501434
+    ],
+    "median_seconds": 0.16460587503388524,
+    "rows": 7,
+    "status": "PASS",
+    "recommendation": "Index events(customer_id, type, ts descending); inspect matching documents and grouping.",
+    "result_sha256": "fe750eec9c10918c1d338990f779f2d7ad1c7119533568635e6ecac26d446ebd",
+    "plan_observations": [
+      "MongoDB executionTimeMillis: 172.",
+      "MongoDB plan contains a collection scan.",
+      "MongoDB totalDocsExamined: 720525.",
+      "MongoDB totalKeysExamined: 0."
+    ]
+  },
+  {
+    "task": 7,
+    "title": "Active carts",
+    "runs_seconds": [
+      0.06009995914064348,
+      0.060375416884198785,
+      0.03965095803141594
+    ],
+    "median_seconds": 0.06009995914064348,
+    "rows": 8001,
+    "status": "PASS",
+    "recommendation": "Index cart.status; inspect cart_item lookups; maintain cart totals on writes if aggregation dominates.",
+    "result_sha256": "fa7462be59b456fced35483c1280027e7b07f8e5eef2890aea8e69bc5ba43031",
+    "plan_observations": []
+  },
+  {
+    "task": 8,
+    "title": "Sarah's orders",
+    "runs_seconds": [
+      0.0009996250737458467,
+      0.000395291019231081,
+      0.00038120895624160767
+    ],
+    "median_seconds": 0.000395291019231081,
+    "rows": 11,
+    "status": "PASS",
+    "recommendation": "Index orders(customer_id, placed_at); inspect join fanout and sorting.",
+    "result_sha256": "be2d00196a1cf6afc7335b347a4ec47c005daef8e8ee73b48f41c2711df02e86",
+    "plan_observations": []
+  },
+  {
+    "task": 9,
+    "title": "Sarah's returns",
+    "runs_seconds": [
+      0.0003380000125616789,
+      0.000254250131547451,
+      0.00025191716849803925
+    ],
+    "median_seconds": 0.000254250131547451,
+    "rows": 2,
+    "status": "PASS",
+    "recommendation": "Inspect orders customer lookup and foreign-key joins to returned lines.",
+    "result_sha256": "8efe95859d6d23623c7371cbc46c32ee1cead9beb47ffa73c49973ddeaddb9fe",
+    "plan_observations": []
+  },
+  {
+    "task": 10,
+    "title": "Average days between purchases",
+    "runs_seconds": [
+      0.00048170797526836395,
+      0.00027829199098050594,
+      0.0003016670234501362
+    ],
+    "median_seconds": 0.0003016670234501362,
+    "rows": 1,
+    "status": "PASS",
+    "recommendation": "Index orders(customer_id, placed_at); inspect the window sort.",
+    "result_sha256": "753e38f1afb7ccd3b64989148d6bcd7fcae95e71d515246784115fbf798b98e3",
+    "plan_observations": []
+  },
+  {
+    "task": 11,
+    "title": "Unconverted recent carts",
+    "runs_seconds": [
+      0.028139916947111487,
+      0.025033375015482306,
+      0.024167958181351423
+    ],
+    "median_seconds": 0.025033375015482306,
+    "rows": 1,
+    "status": "PASS",
+    "recommendation": "Index cart.created_time; orders.cart_id already has a unique index.",
+    "result_sha256": "ead7e81db46b2b3a68e0ddf7b95e2efcf46612234b7cca663d2917aec774de0b",
+    "plan_observations": []
+  },
+  {
+    "task": 12,
+    "title": "Top three products bought with headphones",
+    "runs_seconds": [
+      0.41935604182071984,
+      0.35806558304466307,
+      0.4045762079767883
+    ],
+    "median_seconds": 0.4045762079767883,
+    "rows": 3,
+    "status": "PASS",
+    "recommendation": "PROFILE the graph traversal; consider precomputed co-order counts, preserving distinct-order semantics.",
+    "result_sha256": "bcd5091c9733d885a0287639294bcd281e9405268314006b8bed345ef3762fdf",
+    "plan_observations": []
+  },
+  {
+    "task": 13,
+    "title": "Purchase recency and order count",
+    "runs_seconds": [
+      0.12794116721488535,
+      0.09154391707852483,
+      0.08679916616529226
+    ],
+    "median_seconds": 0.09154391707852483,
+    "rows": 10000,
+    "status": "PASS",
+    "recommendation": "The result includes every user. Consider maintained per-customer order summaries if aggregation dominates.",
+    "result_sha256": "aedacfcdd8c255f134c51499022dd6c0ae2d94edee3b9561e63013ba755f6a3a",
+    "plan_observations": []
+  }
+]

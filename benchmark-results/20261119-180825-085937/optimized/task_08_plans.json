@@ -1,0 +1,266 @@
+[
+  {
+    "store": "mysql",
+    "query": "SELECT o.order_id, o.placed_at, o.status, i.item_id, i.name,\n           v.variant_id, v.size, v.color, oi.quantity, oi.price,\n           m.type AS payment_method, m.provider, m.last4,\n           p.status AS payment_status, s.name AS shipping_option\n           FROM orders o JOIN order_item oi ON oi.order_id = o.order_id\n           JOIN item_variant v ON v.variant_id = oi.variant_id\n           JOIN item i ON i.item_id = v.item_id\n           LEFT JOIN payment p ON p.order_id = o.order_id\n           LEFT JOIN method m ON m.method_id = p.method_id\n           JOIN shipping s ON s.shipping_id = o.shipping_id\n           WHERE o.customer_id = %s ORDER BY o.placed_at DESC, o.order_id, oi.order_item_id",
+    "parameters": [
+      1
+    ],
+    "plan": {
+      "query": "/* select#1 */ select `o`.`order_id` AS `order_id`,`o`.`placed_at` AS `placed_at`,`o`.`status` AS `status`,`i`.`item_id` AS `item_id`,`i`.`name` AS `name`,`v`.`variant_id` AS `variant_id`,`v`.`size` AS `size`,`v`.`color` AS `color`,`oi`.`quantity` AS `quantity`,`oi`.`price` AS `price`,`m`.`type` AS `payment_method`,`m`.`provider` AS `provider`,`m`.`last4` AS `last4`,`p`.`status` AS `payment_status`,`s`.`name` AS `shipping_option` from `ecommerce`.`orders` `o` join `ecommerce`.`order_item` `oi` join `ecommerce`.`item_variant` `v` join `ecommerce`.`item` `i` left join `ecommerce`.`payment` `p` on((`p`.`order_id` = `o`.`order_id`)) left join `ecommerce`.`method` `m` on((`m`.`method_id` = `p`.`method_id`)) join `ecommerce`.`shipping` `s` where ((`oi`.`order_id` = `o`.`order_id`) and (`v`.`variant_id` = `oi`.`variant_id`) and (`i`.`item_id` = `v`.`item_id`) and (`s`.`shipping_id` = `o`.`shipping_id`) and (`o`.`customer_id` = 1)) order by `o`.`placed_at` desc,`o`.`order_id`,`oi`.`order_item_id`",
+      "query_plan": {
+        "inputs": [
+          {
+            "inputs": [
+              {
+                "inputs": [
+                  {
+                    "inputs": [
+                      {
+                        "inputs": [
+                          {
+                            "inputs": [
+                              {
+                                "inputs": [
+                                  {
+                                    "inputs": [
+                                      {
+                                        "alias": "o",
+                                        "covering": false,
+                                        "operation": "Index lookup on o using idx_orders_customer_placed (customer_id = 1)",
+                                        "index_name": "idx_orders_customer_placed",
+                                        "table_name": "orders",
+                                        "access_type": "index",
+                                        "key_columns": [
+                                          "customer_id"
+                                        ],
+                                        "schema_name": "ecommerce",
+                                        "used_columns": [
+                                          "order_id",
+                                          "customer_id",
+                                          "shipping_id",
+                                          "status",
+                                          "placed_at"
+                                        ],
+                                        "estimated_rows": 6.0,
+                                        "lookup_condition": "customer_id = 1",
+                                        "index_access_type": "index_lookup",
+                                        "lookup_references": [
+                                          "const"
+                                        ],
+                                        "estimated_total_cost": 2.1
+                                      },
+                                      {
+                                        "alias": "s",
+                                        "covering": false,
+                                        "operation": "Single-row index lookup on s using PRIMARY (shipping_id = o.shipping_id)",
+                                        "index_name": "PRIMARY",
+                                        "table_name": "shipping",
+                                        "access_type": "index",
+                                        "key_columns": [
+                                          "shipping_id"
+                                        ],
+                                        "schema_name": "ecommerce",
+                                        "used_columns": [
+                                          "shipping_id",
+                                          "name"
+                                        ],
+                                        "estimated_rows": 1.0,
+                                        "lookup_condition": "shipping_id = o.shipping_id",
+                                        "index_access_type": "index_lookup",
+                                        "lookup_references": [
+                                          "ecommerce.o.shipping_id"
+                                        ],
+                                        "estimated_total_cost": 0.26666666666666666
+                                      }
+                                    ],
+                                    "join_type": "inner join",
+                                    "operation": "Nested loop inner join",
+                                    "access_type": "join",
+                                    "estimated_rows": 6.0,
+                                    "join_algorithm": "nested_loop",
+                                    "estimated_total_cost": 4.2
+                                  },
+                                  {
+                                    "alias": "p",
+                                    "covering": false,
+                                    "operation": "Index lookup on p using fk_payment_order (order_id = o.order_id)",
+                                    "index_name": "fk_payment_order",
+                                    "table_name": "payment",
+                                    "access_type": "index",
+                                    "key_columns": [
+                                      "order_id"
+                                    ],
+                                    "schema_name": "ecommerce",
+                                    "used_columns": [
+                                      "payment_id",
+                                      "order_id",
+                                      "method_id",
+                                      "status"
+                                    ],
+                                    "estimated_rows": 1.0690641403198242,
+                                    "lookup_condition": "order_id = o.order_id",
+                                    "index_access_type": "index_lookup",
+                                    "lookup_references": [
+                                      "ecommerce.o.order_id"
+                                    ],
+                                    "estimated_total_cost": 0.2850837707519531
+                                  }
+                                ],
+                                "join_type": "left join",
+                                "operation": "Nested loop left join",
+                                "access_type": "join",
+                                "estimated_rows": 6.414384841918945,
+                                "join_algorithm": "nested_loop",
+                                "estimated_total_cost": 6.445034694671631
+                              },
+                              {
+                                "alias": "m",
+                                "covering": false,
+                                "operation": "Single-row index lookup on m using PRIMARY (method_id = p.method_id)",
+                                "index_name": "PRIMARY",
+                                "table_name": "method",
+                                "access_type": "index",
+                                "key_columns": [
+                                  "method_id"
+                                ],
+                                "schema_name": "ecommerce",
+                                "used_columns": [
+                                  "method_id",
+                                  "type",
+                                  "provider",
+                                  "last4"
+                                ],
+                                "estimated_rows": 1.0,
+                                "lookup_condition": "method_id = p.method_id",
+                                "index_access_type": "index_lookup",
+                                "lookup_references": [
+                                  "ecommerce.p.method_id"
+                                ],
+                                "estimated_total_cost": 0.26558995951513314
+                              }
+                            ],
+                            "join_type": "left join",
+                            "operation": "Nested loop left join",
+                            "access_type": "join",
+                            "estimated_rows": 6.414384841918945,
+                            "join_algorithm": "nested_loop",
+                            "estimated_total_cost": 8.690069389343261
+                          },
+                          {
+                            "alias": "oi",
+                            "covering": false,
+                            "operation": "Index lookup on oi using idx_order_item_order_variant (order_id = o.order_id)",
+                            "index_name": "idx_order_item_order_variant",
+                            "table_name": "order_item",
+                            "access_type": "index",
+                            "key_columns": [
+                              "order_id"
+                            ],
+                            "schema_name": "ecommerce",
+                            "used_columns": [
+                              "order_item_id",
+                              "order_id",
+                              "variant_id",
+                              "quantity",
+                              "price"
+                            ],
+                            "estimated_rows": 1.878896713256836,
+                            "lookup_condition": "order_id = o.order_id",
+                            "index_access_type": "index_lookup",
+                            "lookup_references": [
+                              "ecommerce.o.order_id"
+                            ],
+                            "estimated_total_cost": 0.4990161020069998
+                          }
+                        ],
+                        "join_type": "inner join",
+                        "operation": "Nested loop inner join",
+                        "access_type": "join",
+                        "estimated_rows": 12.051966597045976,
+                        "join_algorithm": "nested_loop",
+                        "estimated_total_cost": 12.908257698309352
+                      },
+                      {
+                        "alias": "v",
+                        "covering": false,
+                        "operation": "Single-row index lookup on v using PRIMARY (variant_id = oi.variant_id)",
+                        "index_name": "PRIMARY",
+                        "table_name": "item_variant",
+                        "access_type": "index",
+                        "key_columns": [
+                          "variant_id"
+                        ],
+                        "schema_name": "ecommerce",
+                        "used_columns": [
+                          "variant_id",
+                          "item_id",
+                          "size",
+                          "color"
+                        ],
+                        "estimated_rows": 1.0,
+                        "lookup_condition": "variant_id = oi.variant_id",
+                        "index_access_type": "index_lookup",
+                        "lookup_references": [
+                          "ecommerce.oi.variant_id"
+                        ],
+                        "estimated_total_cost": 0.2421467937523625
+                      }
+                    ],
+                    "join_type": "inner join",
+                    "operation": "Nested loop inner join",
+                    "access_type": "join",
+                    "estimated_rows": 12.051966597045976,
+                    "join_algorithm": "nested_loop",
+                    "estimated_total_cost": 16.931799427899204
+                  },
+                  {
+                    "alias": "i",
+                    "covering": false,
+                    "operation": "Single-row index lookup on i using PRIMARY (item_id = v.item_id)",
+                    "index_name": "PRIMARY",
+                    "table_name": "item",
+                    "access_type": "index",
+                    "key_columns": [
+                      "item_id"
+                    ],
+                    "schema_name": "ecommerce",
+                    "used_columns": [
+                      "item_id",
+                      "name"
+                    ],
+                    "estimated_rows": 1.0,
+                    "lookup_condition": "item_id = v.item_id",
+                    "index_access_type": "index_lookup",
+                    "lookup_references": [
+                      "ecommerce.v.item_id"
+                    ],
+                    "estimated_total_cost": 0.2421467937523625
+                  }
+                ],
+                "join_type": "inner join",
+                "operation": "Nested loop inner join",
+                "access_type": "join",
+                "estimated_rows": 12.051966597045976,
+                "join_algorithm": "nested_loop",
+                "estimated_total_cost": 20.955341157489055
+              }
+            ],
+            "operation": "Stream results",
+            "access_type": "stream",
+            "estimated_rows": 12.051966597045976,
+            "estimated_total_cost": 20.955341157489055
+          }
+        ],
+        "operation": "Sort: o.placed_at DESC, o.order_id, oi.order_item_id",
+        "access_type": "sort",
+        "sort_fields": [
+          "o.placed_at DESC",
+          "o.order_id",
+          "oi.order_item_id"
+        ]
+      },
+      "query_type": "select",
+      "json_schema_version": "2.0"
+    }
+  }
+]

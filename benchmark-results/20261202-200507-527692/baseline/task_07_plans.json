@@ -1,0 +1,78 @@
+[
+  {
+    "store": "mysql",
+    "query": "SELECT cart.cart_id, cart.last_device_type, SUM(cart_item.price * cart_item.quantity) AS total, COUNT(cart_item.variant_id) AS num_items\nFROM cart JOIN cart_item ON cart.cart_id = cart_item.cart_id\nWHERE cart.status = 'active'\nGROUP BY cart_item.cart_id",
+    "parameters": [],
+    "plan": {
+      "query_block": {
+        "select_id": 1,
+        "cost_info": {
+          "query_cost": "31620.12"
+        },
+        "grouping_operation": {
+          "using_temporary_table": true,
+          "using_filesort": false,
+          "nested_loop": [
+            {
+              "table": {
+                "table_name": "cart",
+                "access_type": "ALL",
+                "possible_keys": [
+                  "PRIMARY"
+                ],
+                "rows_examined_per_scan": 129965,
+                "rows_produced_per_join": 43321,
+                "filtered": "33.33",
+                "cost_info": {
+                  "read_cost": "8752.58",
+                  "eval_cost": "4332.17",
+                  "prefix_cost": "13084.75",
+                  "data_read_per_join": "1M"
+                },
+                "used_columns": [
+                  "cart_id",
+                  "status",
+                  "last_device_type"
+                ],
+                "attached_condition": "(`ecommerce`.`cart`.`status` = 'active')"
+              }
+            },
+            {
+              "table": {
+                "table_name": "cart_item",
+                "access_type": "ref",
+                "possible_keys": [
+                  "PRIMARY",
+                  "fk_cart_item_variant"
+                ],
+                "key": "PRIMARY",
+                "used_key_parts": [
+                  "cart_id"
+                ],
+                "key_length": "4",
+                "ref": [
+                  "ecommerce.cart.cart_id"
+                ],
+                "rows_examined_per_scan": 1,
+                "rows_produced_per_join": 77049,
+                "filtered": "100.00",
+                "cost_info": {
+                  "read_cost": "10830.42",
+                  "eval_cost": "7704.96",
+                  "prefix_cost": "31620.12",
+                  "data_read_per_join": "1M"
+                },
+                "used_columns": [
+                  "cart_id",
+                  "variant_id",
+                  "quantity",
+                  "price"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

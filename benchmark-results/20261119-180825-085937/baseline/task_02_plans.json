@@ -1,0 +1,341 @@
+[
+  {
+    "store": "mongodb",
+    "collection": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "customer_id": 1,
+          "type": "view",
+          "ts": {
+            "$gte": "2026-05-19 18:08:28",
+            "$lte": "2026-11-19 18:08:28"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$item_id",
+          "last_viewed_at": {
+            "$max": "$ts"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "last_viewed_at": -1,
+          "_id": 1
+        }
+      },
+      {
+        "$limit": 5
+      },
+      {
+        "$lookup": {
+          "from": "item_spec",
+          "localField": "_id",
+          "foreignField": "item_id",
+          "as": "product"
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "item_id": "$_id",
+          "last_viewed_at": 1,
+          "name": {
+            "$arrayElemAt": [
+              "$product.name",
+              0
+            ]
+          }
+        }
+      }
+    ],
+    "plan": {
+      "explainVersion": "1",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "ecommerce.events",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "$and": [
+                  {
+                    "customer_id": {
+                      "$eq": 1
+                    }
+                  },
+                  {
+                    "type": {
+                      "$eq": "view"
+                    }
+                  },
+                  {
+                    "ts": {
+                      "$lte": "2026-11-19 18:08:28"
+                    }
+                  },
+                  {
+                    "ts": {
+                      "$gte": "2026-05-19 18:08:28"
+                    }
+                  }
+                ]
+              },
+              "queryHash": "B23841BB",
+              "planCacheKey": "B23841BB",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "item_id": 1,
+                  "ts": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "$and": [
+                      {
+                        "customer_id": {
+                          "$eq": 1
+                        }
+                      },
+                      {
+                        "type": {
+                          "$eq": "view"
+                        }
+                      },
+                      {
+                        "ts": {
+                          "$lte": "2026-11-19 18:08:28"
+                        }
+                      },
+                      {
+                        "ts": {
+                          "$gte": "2026-05-19 18:08:28"
+                        }
+                      }
+                    ]
+                  },
+                  "direction": "forward"
+                }
+              },
+              "rejectedPlans": []
+            },
+            "executionStats": {
+              "executionSuccess": true,
+              "nReturned": 18,
+              "executionTimeMillis": 171,
+              "totalKeysExamined": 0,
+              "totalDocsExamined": 720525,
+              "executionStages": {
+                "stage": "PROJECTION_SIMPLE",
+                "nReturned": 18,
+                "executionTimeMillisEstimate": 1,
+                "works": 720526,
+                "advanced": 18,
+                "needTime": 720507,
+                "needYield": 0,
+                "saveState": 721,
+                "restoreState": 721,
+                "isEOF": 1,
+                "transformBy": {
+                  "item_id": 1,
+                  "ts": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "$and": [
+                      {
+                        "customer_id": {
+                          "$eq": 1
+                        }
+                      },
+                      {
+                        "type": {
+                          "$eq": "view"
+                        }
+                      },
+                      {
+                        "ts": {
+                          "$lte": "2026-11-19 18:08:28"
+                        }
+                      },
+                      {
+                        "ts": {
+                          "$gte": "2026-05-19 18:08:28"
+                        }
+                      }
+                    ]
+                  },
+                  "nReturned": 18,
+                  "executionTimeMillisEstimate": 1,
+                  "works": 720526,
+                  "advanced": 18,
+                  "needTime": 720507,
+                  "needYield": 0,
+                  "saveState": 721,
+                  "restoreState": 721,
+                  "isEOF": 1,
+                  "direction": "forward",
+                  "docsExamined": 720525
+                }
+              }
+            }
+          },
+          "nReturned": 18,
+          "executionTimeMillisEstimate": 171
+        },
+        {
+          "$group": {
+            "_id": "$item_id",
+            "last_viewed_at": {
+              "$max": "$ts"
+            }
+          },
+          "maxAccumulatorMemoryUsageBytes": {
+            "last_viewed_at": 864
+          },
+          "totalOutputDataSizeBytes": 2940,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "numBytesSpilledEstimate": 0,
+          "spilledRecords": 0,
+          "nReturned": 12,
+          "executionTimeMillisEstimate": 171
+        },
+        {
+          "$sort": {
+            "sortKey": {
+              "last_viewed_at": -1,
+              "_id": 1
+            },
+            "limit": 5
+          },
+          "totalDataSizeSortedBytesEstimate": 1625,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 171
+        },
+        {
+          "$lookup": {
+            "from": "item_spec",
+            "as": "product",
+            "localField": "_id",
+            "foreignField": "item_id"
+          },
+          "totalDocsExamined": 5,
+          "totalKeysExamined": 5,
+          "collectionScans": 0,
+          "indexesUsed": [
+            "item_id_1"
+          ],
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 172
+        },
+        {
+          "$project": {
+            "last_viewed_at": true,
+            "item_id": "$_id",
+            "name": {
+              "$arrayElemAt": [
+                "$product.name",
+                {
+                  "$const": 0
+                }
+              ]
+            },
+            "_id": false
+          },
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 172
+        }
+      ],
+      "serverInfo": {
+        "host": "2fb978ac2e38",
+        "port": 27017,
+        "version": "7.0.48",
+        "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+      },
+      "serverParameters": {
+        "internalQueryFacetBufferSizeBytes": 104857600,
+        "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+        "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+        "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+        "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+        "internalQueryProhibitBlockingMergeOnMongoS": 0,
+        "internalQueryMaxAddToSetBytes": 104857600,
+        "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+        "internalQueryFrameworkControl": "forceClassicEngine"
+      },
+      "command": {
+        "aggregate": "events",
+        "pipeline": [
+          {
+            "$match": {
+              "customer_id": 1,
+              "type": "view",
+              "ts": {
+                "$gte": "2026-05-19 18:08:28",
+                "$lte": "2026-11-19 18:08:28"
+              }
+            }
+          },
+          {
+            "$group": {
+              "_id": "$item_id",
+              "last_viewed_at": {
+                "$max": "$ts"
+              }
+            }
+          },
+          {
+            "$sort": {
+              "last_viewed_at": -1,
+              "_id": 1
+            }
+          },
+          {
+            "$limit": 5
+          },
+          {
+            "$lookup": {
+              "from": "item_spec",
+              "localField": "_id",
+              "foreignField": "item_id",
+              "as": "product"
+            }
+          },
+          {
+            "$project": {
+              "_id": 0,
+              "item_id": "$_id",
+              "last_viewed_at": 1,
+              "name": {
+                "$arrayElemAt": [
+                  "$product.name",
+                  0
+                ]
+              }
+            }
+          }
+        ],
+        "cursor": {},
+        "allowDiskUse": true,
+        "$db": "ecommerce"
+      },
+      "ok": 1.0
+    }
+  }
+]

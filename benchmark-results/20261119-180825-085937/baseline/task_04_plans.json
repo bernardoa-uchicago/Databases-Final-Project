@@ -1,0 +1,239 @@
+[
+  {
+    "store": "mongodb",
+    "collection": "item_spec",
+    "pipeline": [
+      {
+        "$match": {
+          "department": "fashion",
+          "$or": [
+            {
+              "available_colors": {
+                "$regex": "\\bblue\\b",
+                "$options": "i"
+              }
+            },
+            {
+              "available_sizes": "L"
+            }
+          ]
+        }
+      },
+      {
+        "$project": {
+          "_id": 0
+        }
+      },
+      {
+        "$sort": {
+          "item_id": 1
+        }
+      }
+    ],
+    "plan": {
+      "explainVersion": "1",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "ecommerce.item_spec",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "$and": [
+                  {
+                    "$or": [
+                      {
+                        "available_sizes": {
+                          "$eq": "L"
+                        }
+                      },
+                      {
+                        "available_colors": {
+                          "$regex": "\\bblue\\b",
+                          "$options": "i"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "department": {
+                      "$eq": "fashion"
+                    }
+                  }
+                ]
+              },
+              "queryHash": "739AFC21",
+              "planCacheKey": "739AFC21",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "_id": false
+                },
+                "inputStage": {
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$or": [
+                          {
+                            "available_sizes": {
+                              "$eq": "L"
+                            }
+                          },
+                          {
+                            "available_colors": {
+                              "$regex": "\\bblue\\b",
+                              "$options": "i"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "department": {
+                          "$eq": "fashion"
+                        }
+                      }
+                    ]
+                  },
+                  "direction": "forward"
+                }
+              },
+              "rejectedPlans": []
+            },
+            "executionStats": {
+              "executionSuccess": true,
+              "nReturned": 1803,
+              "executionTimeMillis": 4,
+              "totalKeysExamined": 0,
+              "totalDocsExamined": 5000,
+              "executionStages": {
+                "stage": "PROJECTION_SIMPLE",
+                "nReturned": 1803,
+                "executionTimeMillisEstimate": 0,
+                "works": 5001,
+                "advanced": 1803,
+                "needTime": 3197,
+                "needYield": 0,
+                "saveState": 6,
+                "restoreState": 6,
+                "isEOF": 1,
+                "transformBy": {
+                  "_id": false
+                },
+                "inputStage": {
+                  "stage": "COLLSCAN",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$or": [
+                          {
+                            "available_sizes": {
+                              "$eq": "L"
+                            }
+                          },
+                          {
+                            "available_colors": {
+                              "$regex": "\\bblue\\b",
+                              "$options": "i"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "department": {
+                          "$eq": "fashion"
+                        }
+                      }
+                    ]
+                  },
+                  "nReturned": 1803,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 5001,
+                  "advanced": 1803,
+                  "needTime": 3197,
+                  "needYield": 0,
+                  "saveState": 6,
+                  "restoreState": 6,
+                  "isEOF": 1,
+                  "direction": "forward",
+                  "docsExamined": 5000
+                }
+              }
+            }
+          },
+          "nReturned": 1803,
+          "executionTimeMillisEstimate": 4
+        },
+        {
+          "$sort": {
+            "sortKey": {
+              "item_id": 1
+            }
+          },
+          "totalDataSizeSortedBytesEstimate": 793484,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "nReturned": 1803,
+          "executionTimeMillisEstimate": 4
+        }
+      ],
+      "serverInfo": {
+        "host": "2fb978ac2e38",
+        "port": 27017,
+        "version": "7.0.48",
+        "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+      },
+      "serverParameters": {
+        "internalQueryFacetBufferSizeBytes": 104857600,
+        "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+        "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+        "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+        "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+        "internalQueryProhibitBlockingMergeOnMongoS": 0,
+        "internalQueryMaxAddToSetBytes": 104857600,
+        "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+        "internalQueryFrameworkControl": "forceClassicEngine"
+      },
+      "command": {
+        "aggregate": "item_spec",
+        "pipeline": [
+          {
+            "$match": {
+              "department": "fashion",
+              "$or": [
+                {
+                  "available_colors": {
+                    "$regex": "\\bblue\\b",
+                    "$options": "i"
+                  }
+                },
+                {
+                  "available_sizes": "L"
+                }
+              ]
+            }
+          },
+          {
+            "$project": {
+              "_id": 0
+            }
+          },
+          {
+            "$sort": {
+              "item_id": 1
+            }
+          }
+        ],
+        "cursor": {},
+        "allowDiskUse": true,
+        "$db": "ecommerce"
+      },
+      "ok": 1.0
+    }
+  }
+]

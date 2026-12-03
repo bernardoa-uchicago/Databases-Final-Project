@@ -1,0 +1,32 @@
+[
+  {
+    "return_id": 2,
+    "order_id": 6,
+    "item_id": 2,
+    "name": "Aqua Breeze Summer Dress",
+    "variant_id": 5,
+    "size": "S",
+    "color": "aqua blue",
+    "quantity": 1,
+    "resolution": "exchange",
+    "status": "in_transit",
+    "refund_amount": "0.00",
+    "restocking_fee": "0.00",
+    "exchange_variant_id": 7
+  },
+  {
+    "return_id": 1,
+    "order_id": 2,
+    "item_id": 4963,
+    "name": "Nordic Nest Classic Pendant Lamp",
+    "variant_id": 24512,
+    "size": "One Size",
+    "color": "beige",
+    "quantity": 1,
+    "resolution": "refund",
+    "status": "refunded",
+    "refund_amount": "129.52",
+    "restocking_fee": "22.86",
+    "exchange_variant_id": null
+  }
+]

@@ -1,0 +1,361 @@
+[
+  {
+    "store": "mysql",
+    "query": "SELECT customer_id FROM customer WHERE email = %s",
+    "parameters": [
+      "sarah.johnson@example.com"
+    ],
+    "plan": {
+      "query_block": {
+        "select_id": 1,
+        "cost_info": {
+          "query_cost": "1.00"
+        },
+        "table": {
+          "table_name": "customer",
+          "access_type": "const",
+          "possible_keys": [
+            "uk_customer_email"
+          ],
+          "key": "uk_customer_email",
+          "used_key_parts": [
+            "email"
+          ],
+          "key_length": "1022",
+          "ref": [
+            "const"
+          ],
+          "rows_examined_per_scan": 1,
+          "rows_produced_per_join": 1,
+          "filtered": "100.00",
+          "using_index": true,
+          "cost_info": {
+            "read_cost": "0.00",
+            "eval_cost": "0.10",
+            "prefix_cost": "0.00",
+            "data_read_per_join": "2K"
+          },
+          "used_columns": [
+            "customer_id",
+            "email"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "store": "mongodb",
+    "collection": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "customer_id": 1,
+          "type": "view",
+          "ts": {
+            "$gte": "2026-06-02 20:05:15"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "ts": -1
+        }
+      },
+      {
+        "$group": {
+          "_id": "$item_id",
+          "last_viewed": {
+            "$first": "$ts"
+          }
+        }
+      },
+      {
+        "$sort": {
+          "last_viewed": -1
+        }
+      },
+      {
+        "$limit": 5
+      },
+      {
+        "$lookup": {
+          "from": "item_spec",
+          "localField": "_id",
+          "foreignField": "item_id",
+          "as": "item"
+        }
+      }
+    ],
+    "plan": {
+      "explainVersion": "1",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "ecommerce.events",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "$and": [
+                  {
+                    "customer_id": {
+                      "$eq": 1
+                    }
+                  },
+                  {
+                    "type": {
+                      "$eq": "view"
+                    }
+                  },
+                  {
+                    "ts": {
+                      "$gte": "2026-06-02 20:05:15"
+                    }
+                  }
+                ]
+              },
+              "queryHash": "8E504C43",
+              "planCacheKey": "8E504C43",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "SORT",
+                "sortPattern": {
+                  "ts": -1
+                },
+                "memLimit": 104857600,
+                "type": "simple",
+                "inputStage": {
+                  "stage": "PROJECTION_SIMPLE",
+                  "transformBy": {
+                    "item_id": 1,
+                    "ts": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$and": [
+                        {
+                          "customer_id": {
+                            "$eq": 1
+                          }
+                        },
+                        {
+                          "type": {
+                            "$eq": "view"
+                          }
+                        },
+                        {
+                          "ts": {
+                            "$gte": "2026-06-02 20:05:15"
+                          }
+                        }
+                      ]
+                    },
+                    "direction": "forward"
+                  }
+                }
+              },
+              "rejectedPlans": []
+            },
+            "executionStats": {
+              "executionSuccess": true,
+              "nReturned": 18,
+              "executionTimeMillis": 183,
+              "totalKeysExamined": 0,
+              "totalDocsExamined": 720525,
+              "executionStages": {
+                "stage": "SORT",
+                "nReturned": 18,
+                "executionTimeMillisEstimate": 3,
+                "works": 720545,
+                "advanced": 18,
+                "needTime": 720526,
+                "needYield": 0,
+                "saveState": 721,
+                "restoreState": 721,
+                "isEOF": 1,
+                "sortPattern": {
+                  "ts": -1
+                },
+                "memLimit": 104857600,
+                "type": "simple",
+                "totalDataSizeSorted": 1116,
+                "usedDisk": false,
+                "spills": 0,
+                "spilledDataStorageSize": 0,
+                "inputStage": {
+                  "stage": "PROJECTION_SIMPLE",
+                  "nReturned": 18,
+                  "executionTimeMillisEstimate": 3,
+                  "works": 720526,
+                  "advanced": 18,
+                  "needTime": 720507,
+                  "needYield": 0,
+                  "saveState": 721,
+                  "restoreState": 721,
+                  "isEOF": 1,
+                  "transformBy": {
+                    "item_id": 1,
+                    "ts": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "COLLSCAN",
+                    "filter": {
+                      "$and": [
+                        {
+                          "customer_id": {
+                            "$eq": 1
+                          }
+                        },
+                        {
+                          "type": {
+                            "$eq": "view"
+                          }
+                        },
+                        {
+                          "ts": {
+                            "$gte": "2026-06-02 20:05:15"
+                          }
+                        }
+                      ]
+                    },
+                    "nReturned": 18,
+                    "executionTimeMillisEstimate": 2,
+                    "works": 720526,
+                    "advanced": 18,
+                    "needTime": 720507,
+                    "needYield": 0,
+                    "saveState": 721,
+                    "restoreState": 721,
+                    "isEOF": 1,
+                    "direction": "forward",
+                    "docsExamined": 720525
+                  }
+                }
+              }
+            }
+          },
+          "nReturned": 18,
+          "executionTimeMillisEstimate": 183
+        },
+        {
+          "$group": {
+            "_id": "$item_id",
+            "last_viewed": {
+              "$first": "$ts"
+            }
+          },
+          "maxAccumulatorMemoryUsageBytes": {
+            "last_viewed": 864
+          },
+          "totalOutputDataSizeBytes": 2940,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "numBytesSpilledEstimate": 0,
+          "spilledRecords": 0,
+          "nReturned": 12,
+          "executionTimeMillisEstimate": 183
+        },
+        {
+          "$sort": {
+            "sortKey": {
+              "last_viewed": -1
+            },
+            "limit": 5
+          },
+          "totalDataSizeSortedBytesEstimate": 1265,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 183
+        },
+        {
+          "$lookup": {
+            "from": "item_spec",
+            "as": "item",
+            "localField": "_id",
+            "foreignField": "item_id"
+          },
+          "totalDocsExamined": 5,
+          "totalKeysExamined": 5,
+          "collectionScans": 0,
+          "indexesUsed": [
+            "item_id_1"
+          ],
+          "nReturned": 5,
+          "executionTimeMillisEstimate": 184
+        }
+      ],
+      "serverInfo": {
+        "host": "Sebs-MacBook-Pro.local",
+        "port": 27017,
+        "version": "7.0.48",
+        "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+      },
+      "serverParameters": {
+        "internalQueryFacetBufferSizeBytes": 104857600,
+        "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+        "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+        "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+        "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+        "internalQueryProhibitBlockingMergeOnMongoS": 0,
+        "internalQueryMaxAddToSetBytes": 104857600,
+        "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+        "internalQueryFrameworkControl": "forceClassicEngine"
+      },
+      "command": {
+        "aggregate": "events",
+        "pipeline": [
+          {
+            "$match": {
+              "customer_id": 1,
+              "type": "view",
+              "ts": {
+                "$gte": "2026-06-02 20:05:15"
+              }
+            }
+          },
+          {
+            "$sort": {
+              "ts": -1
+            }
+          },
+          {
+            "$group": {
+              "_id": "$item_id",
+              "last_viewed": {
+                "$first": "$ts"
+              }
+            }
+          },
+          {
+            "$sort": {
+              "last_viewed": -1
+            }
+          },
+          {
+            "$limit": 5
+          },
+          {
+            "$lookup": {
+              "from": "item_spec",
+              "localField": "_id",
+              "foreignField": "item_id",
+              "as": "item"
+            }
+          }
+        ],
+        "cursor": {},
+        "allowDiskUse": true,
+        "$db": "ecommerce"
+      },
+      "ok": 1.0
+    }
+  }
+]

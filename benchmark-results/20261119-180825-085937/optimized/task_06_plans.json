@@ -1,0 +1,610 @@
+[
+  {
+    "store": "mongodb",
+    "collection": "events",
+    "pipeline": [
+      {
+        "$match": {
+          "customer_id": 1,
+          "type": "search",
+          "ts": {
+            "$gte": "2026-10-20 18:08:28",
+            "$lte": "2026-11-19 18:08:28"
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": {
+            "term": "$query",
+            "period": {
+              "$switch": {
+                "branches": [
+                  {
+                    "case": {
+                      "$lt": [
+                        {
+                          "$hour": "$ts"
+                        },
+                        6
+                      ]
+                    },
+                    "then": "night"
+                  },
+                  {
+                    "case": {
+                      "$lt": [
+                        {
+                          "$hour": "$ts"
+                        },
+                        12
+                      ]
+                    },
+                    "then": "morning"
+                  },
+                  {
+                    "case": {
+                      "$lt": [
+                        {
+                          "$hour": "$ts"
+                        },
+                        18
+                      ]
+                    },
+                    "then": "afternoon"
+                  }
+                ],
+                "default": "evening"
+              }
+            }
+          },
+          "frequency": {
+            "$sum": 1
+          }
+        }
+      },
+      {
+        "$group": {
+          "_id": "$_id.term",
+          "frequency": {
+            "$sum": "$frequency"
+          },
+          "periods": {
+            "$push": {
+              "k": "$_id.period",
+              "v": "$frequency"
+            }
+          }
+        }
+      },
+      {
+        "$project": {
+          "_id": 0,
+          "term": "$_id",
+          "frequency": 1,
+          "time_of_day": {
+            "$mergeObjects": [
+              {
+                "night": 0,
+                "morning": 0,
+                "afternoon": 0,
+                "evening": 0
+              },
+              {
+                "$arrayToObject": "$periods"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "$sort": {
+          "frequency": -1,
+          "term": 1
+        }
+      }
+    ],
+    "plan": {
+      "explainVersion": "1",
+      "stages": [
+        {
+          "$cursor": {
+            "queryPlanner": {
+              "namespace": "ecommerce.events",
+              "indexFilterSet": false,
+              "parsedQuery": {
+                "$and": [
+                  {
+                    "customer_id": {
+                      "$eq": 1
+                    }
+                  },
+                  {
+                    "type": {
+                      "$eq": "search"
+                    }
+                  },
+                  {
+                    "ts": {
+                      "$lte": "2026-11-19 18:08:28"
+                    }
+                  },
+                  {
+                    "ts": {
+                      "$gte": "2026-10-20 18:08:28"
+                    }
+                  }
+                ]
+              },
+              "queryHash": "02B775C9",
+              "planCacheKey": "91DF0172",
+              "optimizationTimeMillis": 0,
+              "maxIndexedOrSolutionsReached": false,
+              "maxIndexedAndSolutionsReached": false,
+              "maxScansToExplodeReached": false,
+              "winningPlan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "query": 1,
+                  "ts": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "customer_id": 1,
+                      "type": 1,
+                      "ts": -1
+                    },
+                    "indexName": "customer_id_1_type_1_ts_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "customer_id": [],
+                      "type": [],
+                      "ts": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "customer_id": [
+                        "[1, 1]"
+                      ],
+                      "type": [
+                        "[\"search\", \"search\"]"
+                      ],
+                      "ts": [
+                        "[new Date(1795111708000), new Date(1792519708000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "rejectedPlans": [
+                {
+                  "stage": "PROJECTION_SIMPLE",
+                  "transformBy": {
+                    "query": 1,
+                    "ts": 1,
+                    "_id": 0
+                  },
+                  "inputStage": {
+                    "stage": "FETCH",
+                    "filter": {
+                      "$and": [
+                        {
+                          "customer_id": {
+                            "$eq": 1
+                          }
+                        },
+                        {
+                          "ts": {
+                            "$lte": "2026-11-19 18:08:28"
+                          }
+                        },
+                        {
+                          "ts": {
+                            "$gte": "2026-10-20 18:08:28"
+                          }
+                        }
+                      ]
+                    },
+                    "inputStage": {
+                      "stage": "IXSCAN",
+                      "keyPattern": {
+                        "type": 1,
+                        "item_id": 1
+                      },
+                      "indexName": "type_1_item_id_1",
+                      "isMultiKey": false,
+                      "multiKeyPaths": {
+                        "type": [],
+                        "item_id": []
+                      },
+                      "isUnique": false,
+                      "isSparse": false,
+                      "isPartial": false,
+                      "indexVersion": 2,
+                      "direction": "forward",
+                      "indexBounds": {
+                        "type": [
+                          "[\"search\", \"search\"]"
+                        ],
+                        "item_id": [
+                          "[MinKey, MaxKey]"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "executionStats": {
+              "executionSuccess": true,
+              "nReturned": 11,
+              "executionTimeMillis": 0,
+              "totalKeysExamined": 11,
+              "totalDocsExamined": 11,
+              "executionStages": {
+                "stage": "PROJECTION_SIMPLE",
+                "nReturned": 11,
+                "executionTimeMillisEstimate": 0,
+                "works": 13,
+                "advanced": 11,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 1,
+                "isEOF": 1,
+                "transformBy": {
+                  "query": 1,
+                  "ts": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "nReturned": 11,
+                  "executionTimeMillisEstimate": 0,
+                  "works": 13,
+                  "advanced": 11,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 1,
+                  "isEOF": 1,
+                  "docsExamined": 11,
+                  "alreadyHasObj": 0,
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "nReturned": 11,
+                    "executionTimeMillisEstimate": 0,
+                    "works": 12,
+                    "advanced": 11,
+                    "needTime": 0,
+                    "needYield": 0,
+                    "saveState": 1,
+                    "restoreState": 1,
+                    "isEOF": 1,
+                    "keyPattern": {
+                      "customer_id": 1,
+                      "type": 1,
+                      "ts": -1
+                    },
+                    "indexName": "customer_id_1_type_1_ts_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "customer_id": [],
+                      "type": [],
+                      "ts": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "customer_id": [
+                        "[1, 1]"
+                      ],
+                      "type": [
+                        "[\"search\", \"search\"]"
+                      ],
+                      "ts": [
+                        "[new Date(1795111708000), new Date(1792519708000)]"
+                      ]
+                    },
+                    "keysExamined": 11,
+                    "seeks": 1,
+                    "dupsTested": 0,
+                    "dupsDropped": 0
+                  }
+                }
+              }
+            }
+          },
+          "nReturned": 11,
+          "executionTimeMillisEstimate": 0
+        },
+        {
+          "$group": {
+            "_id": {
+              "term": "$query",
+              "period": {
+                "$switch": {
+                  "branches": [
+                    {
+                      "case": {
+                        "$lt": [
+                          {
+                            "$hour": {
+                              "date": "$ts"
+                            }
+                          },
+                          {
+                            "$const": 6
+                          }
+                        ]
+                      },
+                      "then": {
+                        "$const": "night"
+                      }
+                    },
+                    {
+                      "case": {
+                        "$lt": [
+                          {
+                            "$hour": {
+                              "date": "$ts"
+                            }
+                          },
+                          {
+                            "$const": 12
+                          }
+                        ]
+                      },
+                      "then": {
+                        "$const": "morning"
+                      }
+                    },
+                    {
+                      "case": {
+                        "$lt": [
+                          {
+                            "$hour": {
+                              "date": "$ts"
+                            }
+                          },
+                          {
+                            "$const": 18
+                          }
+                        ]
+                      },
+                      "then": {
+                        "$const": "afternoon"
+                      }
+                    }
+                  ],
+                  "default": {
+                    "$const": "evening"
+                  }
+                }
+              }
+            },
+            "frequency": {
+              "$sum": {
+                "$const": 1
+              }
+            }
+          },
+          "maxAccumulatorMemoryUsageBytes": {
+            "frequency": 864
+          },
+          "totalOutputDataSizeBytes": 4562,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "numBytesSpilledEstimate": 0,
+          "spilledRecords": 0,
+          "nReturned": 9,
+          "executionTimeMillisEstimate": 0
+        },
+        {
+          "$group": {
+            "_id": "$_id.term",
+            "frequency": {
+              "$sum": "$frequency"
+            },
+            "periods": {
+              "$push": {
+                "k": "$_id.period",
+                "v": "$frequency"
+              }
+            }
+          },
+          "maxAccumulatorMemoryUsageBytes": {
+            "frequency": 672,
+            "periods": 2853
+          },
+          "totalOutputDataSizeBytes": 4685,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "numBytesSpilledEstimate": 0,
+          "spilledRecords": 0,
+          "nReturned": 7,
+          "executionTimeMillisEstimate": 0
+        },
+        {
+          "$project": {
+            "frequency": true,
+            "term": "$_id",
+            "time_of_day": {
+              "$mergeObjects": [
+                {
+                  "$const": {
+                    "night": 0,
+                    "morning": 0,
+                    "afternoon": 0,
+                    "evening": 0
+                  }
+                },
+                {
+                  "$arrayToObject": [
+                    "$periods"
+                  ]
+                }
+              ]
+            },
+            "_id": false
+          },
+          "nReturned": 7,
+          "executionTimeMillisEstimate": 0
+        },
+        {
+          "$sort": {
+            "sortKey": {
+              "frequency": -1,
+              "term": 1
+            }
+          },
+          "totalDataSizeSortedBytesEstimate": 5344,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "nReturned": 7,
+          "executionTimeMillisEstimate": 0
+        }
+      ],
+      "serverInfo": {
+        "host": "2fb978ac2e38",
+        "port": 27017,
+        "version": "7.0.48",
+        "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+      },
+      "serverParameters": {
+        "internalQueryFacetBufferSizeBytes": 104857600,
+        "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+        "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+        "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+        "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+        "internalQueryProhibitBlockingMergeOnMongoS": 0,
+        "internalQueryMaxAddToSetBytes": 104857600,
+        "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+        "internalQueryFrameworkControl": "forceClassicEngine"
+      },
+      "command": {
+        "aggregate": "events",
+        "pipeline": [
+          {
+            "$match": {
+              "customer_id": 1,
+              "type": "search",
+              "ts": {
+                "$gte": "2026-10-20 18:08:28",
+                "$lte": "2026-11-19 18:08:28"
+              }
+            }
+          },
+          {
+            "$group": {
+              "_id": {
+                "term": "$query",
+                "period": {
+                  "$switch": {
+                    "branches": [
+                      {
+                        "case": {
+                          "$lt": [
+                            {
+                              "$hour": "$ts"
+                            },
+                            6
+                          ]
+                        },
+                        "then": "night"
+                      },
+                      {
+                        "case": {
+                          "$lt": [
+                            {
+                              "$hour": "$ts"
+                            },
+                            12
+                          ]
+                        },
+                        "then": "morning"
+                      },
+                      {
+                        "case": {
+                          "$lt": [
+                            {
+                              "$hour": "$ts"
+                            },
+                            18
+                          ]
+                        },
+                        "then": "afternoon"
+                      }
+                    ],
+                    "default": "evening"
+                  }
+                }
+              },
+              "frequency": {
+                "$sum": 1
+              }
+            }
+          },
+          {
+            "$group": {
+              "_id": "$_id.term",
+              "frequency": {
+                "$sum": "$frequency"
+              },
+              "periods": {
+                "$push": {
+                  "k": "$_id.period",
+                  "v": "$frequency"
+                }
+              }
+            }
+          },
+          {
+            "$project": {
+              "_id": 0,
+              "term": "$_id",
+              "frequency": 1,
+              "time_of_day": {
+                "$mergeObjects": [
+                  {
+                    "night": 0,
+                    "morning": 0,
+                    "afternoon": 0,
+                    "evening": 0
+                  },
+                  {
+                    "$arrayToObject": "$periods"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$sort": {
+              "frequency": -1,
+              "term": 1
+            }
+          }
+        ],
+        "cursor": {},
+        "allowDiskUse": true,
+        "$db": "ecommerce"
+      },
+      "ok": 1.0
+    }
+  }
+]
