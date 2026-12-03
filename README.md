@@ -38,6 +38,7 @@ docker compose up -d
 ```
 
 Docker publishes MySQL on host port `3307`, which is also the Python scripts' default.
+For a fresh Docker setup, the MySQL `root` password is `password`. Enter it when the loader prompts you.
 
 **Option B, local installs:** install MySQL 8.0, MongoDB 7.0, Redis 7.2 and Neo4j 5, start them, and
 use your existing MySQL password when prompted by the loader (default user: `root`).
