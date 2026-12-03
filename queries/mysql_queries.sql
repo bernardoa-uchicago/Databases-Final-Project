@@ -60,6 +60,5 @@ SELECT customer.customer_id,
        CONCAT(customer.first_name, ' ', customer.last_name) AS name,
        DATEDIFF(NOW(), MAX(orders.placed_at)) AS days_since_last_purchase,
        COUNT(orders.order_id) AS total_orders
-FROM customer LEFT JOIN orders ON orders.customer_id = customer.customer_id
-WHERE orders.status != 'cancelled'
+FROM customer LEFT JOIN orders ON orders.customer_id = customer.customer_id AND orders.status != 'cancelled'
 GROUP BY customer.customer_id, customer.first_name, customer.last_name;
