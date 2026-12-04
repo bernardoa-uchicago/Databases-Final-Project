@@ -47,9 +47,6 @@ if low_stock:
 else:
     print("No variants with fewer than 5 units in stock")
 
-for row in cur.fetchall():
-    print(low_stock[row["variant_id"]], row["name"], row["size"], row["color"])
-
 # Q6
 cur = mysql_db.cursor()
 cur.execute("SELECT customer_id FROM customer WHERE email = 'sarah.johnson@example.com'")
