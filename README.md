@@ -167,7 +167,8 @@ To measure before and after adding the project's optimization indexes:
 ```
 
 This adds missing indexes from the project (plus `cart(created_time)` for Task 11),
-keeps them installed, and repeats all 13 tasks into an `optimized/` directory.
+keeps them installed, and reruns all 13 tasks into an `optimized/` directory.
+The optimized Q3 also asks Redis for more keys per SCAN call with `COUNT 1000`.
 Baseline uses whatever indexes already exist; the runner never drops indexes,
 reloads data, or claims an unindexed baseline if indexes were already installed.
 Slow queries also get follow-up proposals; an index pass may not resolve every

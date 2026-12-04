@@ -83,6 +83,8 @@ def plan_observations(plans):
 
 
 class Runner:
+    stock_scan_count = None
+
     def __init__(self, args):
         import mysql.connector
         from pymongo import MongoClient
@@ -166,7 +168,7 @@ class Runner:
         if number in (1, 4):
             filters = {'department': 'fashion'}
             if number == 4:
-                filters['$or'] = [{'available_sizes': 'L'}, {'available_colors': {'$regex': 'blue'}}]
+                filters['$or'] = [{'available_sizes': 'L'}, {'available_colors': {'$regex': 'blue', '$options': 'i'}}]
             return self.find('item_spec', filters, FASHION_FIELDS)
         if number == 2:
             sarah_id = self.sarah_customer_id()
@@ -182,12 +184,13 @@ class Runner:
             return [{'last_viewed': row['last_viewed'], 'item_id': row['_id'],
                      'name': row['item'][0]['name']} for row in rows]
         if number == 3:
+            count_hint = f' COUNT {self.stock_scan_count}' if self.stock_scan_count else ''
             self.calls.append({'store': 'redis', 'commands': [
-                'SCAN cursor MATCH stock:* (until cursor 0)',
+                f'SCAN cursor MATCH stock:*{count_hint} (until cursor 0)',
                 'MGET <all stock keys, if any>',
                 'Application filters stock < 5, then joins MySQL variant/product details'],
                 'plan': 'Redis does not provide EXPLAIN. A complete SCAN is O(N) and MGET is O(keys requested).'})
-            keys = list(self.redis.scan_iter(match='stock:*'))
+            keys = list(self.redis.scan_iter(match='stock:*', count=self.stock_scan_count))
             if not keys:
                 return []
             low = {}
@@ -280,6 +283,8 @@ class Runner:
         self.mongo.item_spec.create_index([('department', 1)])
         self.mongo.events.create_index([('customer_id', 1), ('type', 1), ('ts', -1)])
         self.mongo.events.create_index([('type', 1), ('item_id', 1)])
+        # Fetch more keys per Redis round trip while still completing the same scan.
+        self.stock_scan_count = 1000
 
 
 def measure(runner, directory):
@@ -326,7 +331,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='New results directory (must not exist)')
     parser.add_argument('--optimize', action='store_true',
-                        help='After baseline, add project indexes and rerun all 13 tasks; keeps indexes')
+                        help='After baseline, add project indexes, increase Q3 SCAN COUNT, and rerun all tasks')
     parser.add_argument('--verify-data', action='store_true', help='Also run the existing generated-file checks')
     parser.add_argument('--sarah-id', type=int, default=1)
     args = parser.parse_args()
@@ -349,13 +354,13 @@ def main():
         print(f'Full dataset: {counts}\nResults: {output}', flush=True)
         phases = {'baseline': measure(runner, output / 'baseline')}
         if args.optimize:
-            print('Adding indexes (existing indexes are retained), then measuring again.', flush=True)
+            print('Adding indexes and increasing the Q3 Redis SCAN count, then measuring again.', flush=True)
             runner.optimize()
             phases['optimized'] = measure(runner, output / 'optimized')
         lines = ['# Part 3 performance results', '',
                  'Times are the median of three complete fetches, including application work.',
                  'Plans and full query results are in each phase directory. Baseline uses existing indexes.', '',
-                 '| Task | Store(s) | Baseline (ms) | After indexes (ms) | Final status |',
+                 '| Task | Store(s) | Baseline (ms) | Optimized (ms) | Final status |',
                  '| --- | --- | ---: | ---: | --- |']
         final = list(phases.values())[-1]
         formats = {'mysql': 'MySQL', 'mongodb': 'MongoDB', 'redis': 'Redis', 'neo4j': 'Neo4j'}
@@ -375,9 +380,10 @@ def main():
                     for observation in row.get('plan_observations', []):
                         lines.append(f"  - {observation}")
         lines += ['', '## Interpretation', '',
+            '- The optimized phase adds indexes and uses Redis SCAN COUNT 1000 for Q3.',
             '- The plan files record the statements, pipelines, or commands executed for each task.',
             '- PASS means the median was at most 2,000 ms and the required plans were collected.',
-            '- Index changes can leave aggregation or transfer costs above two seconds; follow-up suggestions are proposals, not claimed fixes.',
+            '- Optimizations can leave aggregation or transfer costs above two seconds; follow-up suggestions are proposals, not claimed fixes.',
             '- Run against idle databases for repeatable measurements; cached pages may benefit later runs.',
             '- Counts check loaded scale, not full data correctness. Use --verify-data to check generated files too.',
             '- MongoDB uses cutoffs captured at run start. SQL statements that call NOW() use the MySQL server clock.', '']
