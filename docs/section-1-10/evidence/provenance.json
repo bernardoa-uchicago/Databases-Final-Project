@@ -1,24 +1,27 @@
 {
   "repository": "https://github.com/bernardoa-uchicago/Databases-Final-Project",
-  "commit": "46b5d463d21e10de2df7a432b2cf6fd5dcbf87d3",
-  "date": "2026-11-30",
-  "dataset": "Fresh run of unchanged generator with default scale and seed 42; timestamps refreshed. All CSV and JSONL files regenerated together. Only Neo4j loaded for this verification.",
+  "commit": "418536e0b5c79c2c34c937be9485130a8e21579a",
+  "date": "2026-12-04",
+  "dataset": "November 19 project dataset generated at default scale with seed 42, reused for the December 4 benchmark and Q12 verification.",
   "source_sha256": {
     "generator/generate_data.py": "265e1bc44a8486d23a785604e625b3540a13ed5bb5a48251c9aa9970a4c3fad1",
     "loaders/load_neo4j.py": "c7a6fab7ae57b630cbdc37a67d072541902f1ebe98b53990fe08d2d3c56ffcf6",
     "schema/neo4j_schema.cypher": "48265952b850ee67c53e439879e33344e610a48259b6193391dad8dbcdb9b7e6",
-    "benchmarks/run_part3.py": "0f96fb7f811c9c0b66bc95015cc0ce654ee100fc395cc69353f92832d9cec933"
+    "queries/neo4j_queries.cypher": "c4738fa65a552e2dbe1e8e08fb3a023352c8755794583aa339c884c584ca9a02",
+    "docs/section-1-10/task12.cypher": "031391e57f6caf9f29e4e1e1d3ce38a84244f6a6b636f5ca4cb63ca15f827dcf",
+    "checks/verify_section110.py": "99c320991e17e04de253d6e2708ef887ad68fa64eb1aac216dd5cb7af4858817"
   },
   "data_sha256": {
-    "customer.csv": "1720a61331bfe45926eb08bc839d6fb9d3fce6519c306af53f0bb09bee2285bb",
+    "customer.csv": "2ac4deaed7de38bb096b76a5270de6f7d175f1746597942fcc052445d545834e",
     "category.csv": "bb062bc96ef60ace5b3193d8e2e91e4757b7fcb43af2632773018865233900b1",
-    "item.csv": "89c57df62d1234178e4e5c9418a92b378aa95007f3c512c6cfb31d0aff8d1664",
-    "item_variant.csv": "ff4f3622da291d1f2069b4d25d41a3c3e8b8f125495ec599f43097107496a3af",
-    "orders.csv": "57ee18ced32fef18cf02d854484feecc6fbd1b9638cb066b5be9f3345bbb129c",
+    "item.csv": "a2c1cd4e4a51ad8c5e586ca35cb289d20e08d9b11f0ced85497527c5885077b6",
+    "item_variant.csv": "9b6fd9c6db3714fc2e3e09e866b94356cf3a810c27cf96eacbe48989f9c4a2b9",
+    "orders.csv": "ef2a7541e5a03ba2c68c9c3dedd1415d5383d579ccbc3dd6e0dda9fb4b0d328b",
     "order_item.csv": "71fdfb9b6b6916181d92dc7f8a5b1d9eb645224cb219fd077950e968f8083eb3",
-    "events.jsonl": "69c45b52b8abeb18869fda8ec81b569ff17ce190c97777498c2d80c8e11f6db9"
+    "events.jsonl": "1aaa509a3bf7d7434579923f3c023389af95bf58c942a18b1c35c2e63ced3f68"
   },
   "documentation": "https://neo4j.com/docs/getting-started/data-modeling/relational-to-graph-modeling/",
-  "environment": "Isolated Docker container database-section110-neo4j, Neo4j 5.26.33 Community. Ports 17474 and 17687 bound to loopback. No existing graph modified.",
-  "timing_scope": "Three fully fetched Task 12 calls on local regenerated graph, profile collected separately. No MySQL comparison or full Part 3 run."
+  "environment": "Isolated Docker Compose project databases-final-verification, Neo4j 5.26.34 Community. HTTP 17484 and Bolt 17697 were bound to loopback.",
+  "timing_scope": "Three fully fetched Q12 verification calls, with a separate profile. The full December 4 Part 3 baseline and optimized results are in benchmark-results/20261204-101026-251303.",
+  "historical_loader_log": "loader-output.txt records the earlier November 30 verification."
 }

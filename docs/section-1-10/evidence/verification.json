@@ -1,16 +1,16 @@
 {
-  "verified_at_utc": "2026-11-30T23:57:09.565078+00:00",
+  "verified_at_utc": "2026-12-04T16:17:28.116785+00:00",
   "version": [
     {
       "name": "Neo4j Kernel",
       "versions": [
-        "5.26.33"
+        "5.26.34"
       ],
       "edition": "community"
     }
   ],
   "source_data_summary": {
-    "generated_at": "2026-11-30 17:49:26",
+    "generated_at": "2026-11-19 17:50:32",
     "customers": 10000,
     "items": 5000,
     "item_variants": 24694,
@@ -63,7 +63,7 @@
       "count": 280619
     }
   ],
-  "task12_query": "MATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(h:Item)\n    <-[hp:PURCHASED]-(c:Customer)-[p:PURCHASED]->(other:Item)\n    WHERE hp.order_id = p.order_id AND other <> h\n    RETURN other.item_id AS item_id, other.name AS name,\n           count(DISTINCT p.order_id) AS orders_together\n    ORDER BY orders_together DESC, item_id LIMIT 3",
+  "task12_query": "// Q12\nMATCH (:Category {name: 'headphones'})<-[:IN_CATEGORY]-(h:Item)<-[hp:PURCHASED]-(c:Customer)-[p:PURCHASED]->(other:Item)\nWHERE hp.order_id = p.order_id\n  AND NOT (other)-[:IN_CATEGORY]->(:Category {name: 'headphones'})\nRETURN other.item_id AS item_id, other.name AS name, count(DISTINCT p.order_id) AS orders_together\nORDER BY orders_together DESC, item_id\nLIMIT 3",
   "task12_results": [
     {
       "item_id": 112,
@@ -71,22 +71,22 @@
       "orders_together": 634
     },
     {
-      "item_id": 1325,
-      "name": "Nimbus Audio Studio Studio Headphones",
-      "orders_together": 605
-    },
-    {
       "item_id": 530,
       "name": "Brillo Eco Table Lamp",
       "orders_together": 457
+    },
+    {
+      "item_id": 772,
+      "name": "Volta Eco Power Bank",
+      "orders_together": 411
     }
   ],
   "task12_runs_ms": [
-    762.4628329649568,
-    686.1815410666168,
-    693.0628751870245
+    678.8370828144252,
+    689.2668749205768,
+    645.3662498388439
   ],
-  "task12_median_ms": 693.0628751870245,
+  "task12_median_ms": 678.8370828144252,
   "constraints": [
     {
       "name": "category_id",
@@ -204,17 +204,17 @@
   "profile": {
     "args": {
       "Order": "orders_together DESC, item_id ASC",
-      "GlobalMemory": 2910360,
+      "GlobalMemory": 2606064,
       "planner-impl": "IDP",
       "Memory": 0,
-      "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.33\n\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| Operator          | Id | Details                                                                                              | Estimated Rows | Rows    | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by                        |\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +ProduceResults   |  0 | item_id, name, orders_together                                                                       |              3 |       3 |       0 |              0 |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+                                   |\n| +Top              |  1 | orders_together DESC, item_id ASC LIMIT 3                                                            |              3 |       3 |       0 |            896 |                    0/0 | orders_together DESC, item_id ASC |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +EagerAggregation |  2 | cache[other.item_id] AS item_id, cache[other.name] AS name, count(DISTINCT cache[p.order_id]) AS ord |             97 |    4459 |       0 |        2910296 |                    0/0 |                                   |\n| |                 |    | ers_together                                                                                         |                |         |         |                |                        |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +CacheProperties  |  3 | cache[other.item_id], cache[other.name]                                                              |           9415 |   31681 |   63362 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           |  4 | NOT other = h AND NOT p = hp AND cache[hp.order_id] = cache[p.order_id] AND other:Item               |           9415 |   31681 | 1334902 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      |  5 | (c)-[p:PURCHASED]->(other)                                                                           |         211329 | 1343172 | 1536088 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +CacheProperties  |  6 | cache[hp.order_id]                                                                                   |          11493 |   22993 |   22993 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           |  7 | c:Customer                                                                                           |          11493 |   22993 |   22993 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      |  8 | (h)<-[hp:PURCHASED]-(c)                                                                              |          11493 |   22993 |   30719 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           |  9 | h:Item                                                                                               |            313 |     559 |     559 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      | 10 | (anon_0)<-[anon_1:IN_CATEGORY]-(h)                                                                   |            313 |     559 |     562 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +NodeIndexSeek    | 11 | RANGE INDEX anon_0:Category(name) WHERE name = $autostring_0                                         |              1 |       1 |       2 |                |                    0/0 |                                   |\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n\nTotal database accesses: 3012180, total allocated memory: 2910360\n",
+      "string-representation": "Cypher 5\n\nPlanner COST\n\nRuntime SLOTTED\n\nRuntime version 5.26.34\n\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| Operator          | Id | Details                                                                                              | Estimated Rows | Rows    | DB Hits | Memory (Bytes) | Page Cache Hits/Misses | Ordered by                        |\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +ProduceResults   |  0 | item_id, name, orders_together                                                                       |              3 |       3 |       0 |              0 |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+                                   |\n| +Top              |  1 | orders_together DESC, item_id ASC LIMIT 3                                                            |              3 |       3 |       0 |            888 |                    0/0 | orders_together DESC, item_id ASC |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +EagerAggregation |  2 | cache[other.item_id] AS item_id, cache[other.name] AS name, count(DISTINCT cache[p.order_id]) AS ord |             98 |    3992 |       0 |        2606000 |                    0/0 |                                   |\n| |                 |    | ers_together                                                                                         |                |         |         |                |                        |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +CacheProperties  |  3 | cache[other.item_id], cache[other.name]                                                              |           9594 |   29087 |   58174 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +AntiSemiApply    |  4 |                                                                                                      |           9594 |   29087 |       0 |                |                    0/0 |                                   |\n| |\\                +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| | +Filter         |  5 | anon_3.name = $autostring_1 AND anon_3:Category                                                      |            654 |       0 |   34275 |                |                    0/0 |                                   |\n| | |               +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| | +Expand(All)    |  6 | (other)-[anon_2:IN_CATEGORY]->(anon_3)                                                               |          10461 |   31681 |  217720 |                |                    0/0 |                                   |\n| | |               +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| | +Argument       |  7 | other                                                                                                |          10461 |   31681 |       0 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           |  8 | NOT p = hp AND cache[hp.order_id] = cache[p.order_id] AND other:Item                                 |          10461 |   31681 | 1351860 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      |  9 | (c)-[p:PURCHASED]->(other)                                                                           |         211329 | 1343172 | 1536088 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +CacheProperties  | 10 | cache[hp.order_id]                                                                                   |          11493 |   22993 |   22993 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           | 11 | c:Customer                                                                                           |          11493 |   22993 |   22993 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      | 12 | (h)<-[hp:PURCHASED]-(c)                                                                              |          11493 |   22993 |   30719 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Filter           | 13 | h:Item                                                                                               |            313 |     559 |     559 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +Expand(All)      | 14 | (anon_0)<-[anon_1:IN_CATEGORY]-(h)                                                                   |            313 |     559 |     562 |                |                    0/0 |                                   |\n| |                 +----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n| +NodeIndexSeek    | 15 | RANGE INDEX anon_0:Category(name) WHERE name = $autostring_0                                         |              1 |       1 |       2 |                |                    0/0 |                                   |\n+-------------------+----+------------------------------------------------------------------------------------------------------+----------------+---------+---------+----------------+------------------------+-----------------------------------+\n\nTotal database accesses: 3275945, total allocated memory: 2606064\n",
       "runtime": "SLOTTED",
       "runtime-impl": "SLOTTED",
       "version": "5",
       "DbHits": 0,
       "Details": "item_id, name, orders_together",
-      "planner-version": "5.26.33",
-      "runtime-version": "5.26.33",
+      "planner-version": "5.26.34",
+      "runtime-version": "5.26.34",
       "Id": 0,
       "EstimatedRows": 3.0,
       "planner": "COST",
@@ -228,7 +228,7 @@
         "args": {
           "Order": "orders_together DESC, item_id ASC",
           "Details": "orders_together DESC, item_id ASC LIMIT 3",
-          "Memory": 896,
+          "Memory": 888,
           "Id": 1,
           "EstimatedRows": 3.0,
           "PageCacheMisses": 0,
@@ -241,12 +241,12 @@
           {
             "args": {
               "Details": "cache[other.item_id] AS item_id, cache[other.name] AS name, count(DISTINCT cache[p.order_id]) AS orders_together",
-              "Memory": 2910296,
+              "Memory": 2606000,
               "Id": 2,
-              "EstimatedRows": 97.02934095913335,
+              "EstimatedRows": 97.95059938754441,
               "PageCacheMisses": 0,
               "DbHits": 0,
-              "Rows": 4459,
+              "Rows": 3992,
               "PageCacheHits": 0
             },
             "pageCacheMisses": 0,
@@ -256,53 +256,52 @@
                   "Details": "cache[other.item_id], cache[other.name]",
                   "Id": 3,
                   "PageCacheMisses": 0,
-                  "EstimatedRows": 9414.693006963753,
-                  "DbHits": 63362,
-                  "Rows": 31681,
+                  "EstimatedRows": 9594.319920379217,
+                  "DbHits": 58174,
+                  "Rows": 29087,
                   "PageCacheHits": 0
                 },
                 "pageCacheMisses": 0,
                 "children": [
                   {
                     "args": {
-                      "Details": "NOT other = h AND NOT p = hp AND cache[hp.order_id] = cache[p.order_id] AND other:Item",
                       "Id": 4,
                       "PageCacheMisses": 0,
-                      "EstimatedRows": 9414.693006963753,
-                      "DbHits": 1334902,
-                      "Rows": 31681,
+                      "EstimatedRows": 9594.319920379217,
+                      "DbHits": 0,
+                      "Rows": 29087,
                       "PageCacheHits": 0
                     },
                     "pageCacheMisses": 0,
                     "children": [
                       {
                         "args": {
-                          "Details": "(c)-[p:PURCHASED]->(other)",
-                          "Id": 5,
+                          "Details": "NOT p = hp AND cache[hp.order_id] = cache[p.order_id] AND other:Item",
+                          "Id": 8,
                           "PageCacheMisses": 0,
-                          "EstimatedRows": 211328.68702500002,
-                          "DbHits": 1536088,
-                          "Rows": 1343172,
+                          "EstimatedRows": 10460.770007737501,
+                          "DbHits": 1351860,
+                          "Rows": 31681,
                           "PageCacheHits": 0
                         },
                         "pageCacheMisses": 0,
                         "children": [
                           {
                             "args": {
-                              "Details": "cache[hp.order_id]",
-                              "Id": 6,
+                              "Details": "(c)-[p:PURCHASED]->(other)",
+                              "Id": 9,
                               "PageCacheMisses": 0,
-                              "EstimatedRows": 11492.625,
-                              "DbHits": 22993,
-                              "Rows": 22993,
+                              "EstimatedRows": 211328.68702500002,
+                              "DbHits": 1536088,
+                              "Rows": 1343172,
                               "PageCacheHits": 0
                             },
                             "pageCacheMisses": 0,
                             "children": [
                               {
                                 "args": {
-                                  "Details": "c:Customer",
-                                  "Id": 7,
+                                  "Details": "cache[hp.order_id]",
+                                  "Id": 10,
                                   "PageCacheMisses": 0,
                                   "EstimatedRows": 11492.625,
                                   "DbHits": 22993,
@@ -313,11 +312,11 @@
                                 "children": [
                                   {
                                     "args": {
-                                      "Details": "(h)<-[hp:PURCHASED]-(c)",
-                                      "Id": 8,
+                                      "Details": "c:Customer",
+                                      "Id": 11,
                                       "PageCacheMisses": 0,
                                       "EstimatedRows": 11492.625,
-                                      "DbHits": 30719,
+                                      "DbHits": 22993,
                                       "Rows": 22993,
                                       "PageCacheHits": 0
                                     },
@@ -325,23 +324,23 @@
                                     "children": [
                                       {
                                         "args": {
-                                          "Details": "h:Item",
-                                          "Id": 9,
+                                          "Details": "(h)<-[hp:PURCHASED]-(c)",
+                                          "Id": 12,
                                           "PageCacheMisses": 0,
-                                          "EstimatedRows": 312.5,
-                                          "DbHits": 559,
-                                          "Rows": 559,
+                                          "EstimatedRows": 11492.625,
+                                          "DbHits": 30719,
+                                          "Rows": 22993,
                                           "PageCacheHits": 0
                                         },
                                         "pageCacheMisses": 0,
                                         "children": [
                                           {
                                             "args": {
-                                              "Details": "(anon_0)<-[anon_1:IN_CATEGORY]-(h)",
-                                              "Id": 10,
+                                              "Details": "h:Item",
+                                              "Id": 13,
                                               "PageCacheMisses": 0,
                                               "EstimatedRows": 312.5,
-                                              "DbHits": 562,
+                                              "DbHits": 559,
                                               "Rows": 559,
                                               "PageCacheHits": 0
                                             },
@@ -349,50 +348,76 @@
                                             "children": [
                                               {
                                                 "args": {
-                                                  "Details": "RANGE INDEX anon_0:Category(name) WHERE name = $autostring_0",
-                                                  "Id": 11,
+                                                  "Details": "(anon_0)<-[anon_1:IN_CATEGORY]-(h)",
+                                                  "Id": 14,
                                                   "PageCacheMisses": 0,
-                                                  "EstimatedRows": 1.0,
-                                                  "DbHits": 2,
-                                                  "Rows": 1,
+                                                  "EstimatedRows": 312.5,
+                                                  "DbHits": 562,
+                                                  "Rows": 559,
                                                   "PageCacheHits": 0
                                                 },
                                                 "pageCacheMisses": 0,
-                                                "dbHits": 2,
-                                                "identifiers": [
-                                                  "anon_0"
+                                                "children": [
+                                                  {
+                                                    "args": {
+                                                      "Details": "RANGE INDEX anon_0:Category(name) WHERE name = $autostring_0",
+                                                      "Id": 15,
+                                                      "PageCacheMisses": 0,
+                                                      "EstimatedRows": 1.0,
+                                                      "DbHits": 2,
+                                                      "Rows": 1,
+                                                      "PageCacheHits": 0
+                                                    },
+                                                    "pageCacheMisses": 0,
+                                                    "dbHits": 2,
+                                                    "identifiers": [
+                                                      "anon_0"
+                                                    ],
+                                                    "operatorType": "NodeIndexSeek@neo4j",
+                                                    "rows": 1,
+                                                    "pageCacheHitRatio": 0.0,
+                                                    "pageCacheHits": 0
+                                                  }
                                                 ],
-                                                "operatorType": "NodeIndexSeek@neo4j",
-                                                "rows": 1,
+                                                "dbHits": 562,
+                                                "identifiers": [
+                                                  "anon_0",
+                                                  "anon_1",
+                                                  "h"
+                                                ],
+                                                "operatorType": "Expand(All)@neo4j",
+                                                "rows": 559,
                                                 "pageCacheHitRatio": 0.0,
                                                 "pageCacheHits": 0
                                               }
                                             ],
-                                            "dbHits": 562,
+                                            "dbHits": 559,
                                             "identifiers": [
                                               "anon_0",
                                               "anon_1",
                                               "h"
                                             ],
-                                            "operatorType": "Expand(All)@neo4j",
+                                            "operatorType": "Filter@neo4j",
                                             "rows": 559,
                                             "pageCacheHitRatio": 0.0,
                                             "pageCacheHits": 0
                                           }
                                         ],
-                                        "dbHits": 559,
+                                        "dbHits": 30719,
                                         "identifiers": [
+                                          "hp",
                                           "anon_0",
                                           "anon_1",
+                                          "c",
                                           "h"
                                         ],
-                                        "operatorType": "Filter@neo4j",
-                                        "rows": 559,
+                                        "operatorType": "Expand(All)@neo4j",
+                                        "rows": 22993,
                                         "pageCacheHitRatio": 0.0,
                                         "pageCacheHits": 0
                                       }
                                     ],
-                                    "dbHits": 30719,
+                                    "dbHits": 22993,
                                     "identifiers": [
                                       "hp",
                                       "anon_0",
@@ -400,7 +425,7 @@
                                       "c",
                                       "h"
                                     ],
-                                    "operatorType": "Expand(All)@neo4j",
+                                    "operatorType": "Filter@neo4j",
                                     "rows": 22993,
                                     "pageCacheHitRatio": 0.0,
                                     "pageCacheHits": 0
@@ -414,27 +439,29 @@
                                   "c",
                                   "h"
                                 ],
-                                "operatorType": "Filter@neo4j",
+                                "operatorType": "CacheProperties@neo4j",
                                 "rows": 22993,
                                 "pageCacheHitRatio": 0.0,
                                 "pageCacheHits": 0
                               }
                             ],
-                            "dbHits": 22993,
+                            "dbHits": 1536088,
                             "identifiers": [
+                              "p",
                               "hp",
+                              "other",
                               "anon_0",
                               "anon_1",
                               "c",
                               "h"
                             ],
-                            "operatorType": "CacheProperties@neo4j",
-                            "rows": 22993,
+                            "operatorType": "Expand(All)@neo4j",
+                            "rows": 1343172,
                             "pageCacheHitRatio": 0.0,
                             "pageCacheHits": 0
                           }
                         ],
-                        "dbHits": 1536088,
+                        "dbHits": 1351860,
                         "identifiers": [
                           "p",
                           "hp",
@@ -444,13 +471,81 @@
                           "c",
                           "h"
                         ],
-                        "operatorType": "Expand(All)@neo4j",
-                        "rows": 1343172,
+                        "operatorType": "Filter@neo4j",
+                        "rows": 31681,
+                        "pageCacheHitRatio": 0.0,
+                        "pageCacheHits": 0
+                      },
+                      {
+                        "args": {
+                          "Details": "anon_3.name = $autostring_1 AND anon_3:Category",
+                          "Id": 5,
+                          "PageCacheMisses": 0,
+                          "EstimatedRows": 653.7981254835938,
+                          "DbHits": 34275,
+                          "Rows": 0,
+                          "PageCacheHits": 0
+                        },
+                        "pageCacheMisses": 0,
+                        "children": [
+                          {
+                            "args": {
+                              "Details": "(other)-[anon_2:IN_CATEGORY]->(anon_3)",
+                              "Id": 6,
+                              "PageCacheMisses": 0,
+                              "EstimatedRows": 10460.770007737501,
+                              "DbHits": 217720,
+                              "Rows": 31681,
+                              "PageCacheHits": 0
+                            },
+                            "pageCacheMisses": 0,
+                            "children": [
+                              {
+                                "args": {
+                                  "Details": "other",
+                                  "Id": 7,
+                                  "PageCacheMisses": 0,
+                                  "EstimatedRows": 10460.770007737501,
+                                  "DbHits": 0,
+                                  "Rows": 31681,
+                                  "PageCacheHits": 0
+                                },
+                                "pageCacheMisses": 0,
+                                "dbHits": 0,
+                                "identifiers": [
+                                  "other"
+                                ],
+                                "operatorType": "Argument@neo4j",
+                                "rows": 31681,
+                                "pageCacheHitRatio": 0.0,
+                                "pageCacheHits": 0
+                              }
+                            ],
+                            "dbHits": 217720,
+                            "identifiers": [
+                              "other",
+                              "anon_2",
+                              "anon_3"
+                            ],
+                            "operatorType": "Expand(All)@neo4j",
+                            "rows": 31681,
+                            "pageCacheHitRatio": 0.0,
+                            "pageCacheHits": 0
+                          }
+                        ],
+                        "dbHits": 34275,
+                        "identifiers": [
+                          "other",
+                          "anon_2",
+                          "anon_3"
+                        ],
+                        "operatorType": "Filter@neo4j",
+                        "rows": 0,
                         "pageCacheHitRatio": 0.0,
                         "pageCacheHits": 0
                       }
                     ],
-                    "dbHits": 1334902,
+                    "dbHits": 0,
                     "identifiers": [
                       "p",
                       "hp",
@@ -460,13 +555,13 @@
                       "c",
                       "h"
                     ],
-                    "operatorType": "Filter@neo4j",
-                    "rows": 31681,
+                    "operatorType": "AntiSemiApply@neo4j",
+                    "rows": 29087,
                     "pageCacheHitRatio": 0.0,
                     "pageCacheHits": 0
                   }
                 ],
-                "dbHits": 63362,
+                "dbHits": 58174,
                 "identifiers": [
                   "p",
                   "hp",
@@ -477,7 +572,7 @@
                   "h"
                 ],
                 "operatorType": "CacheProperties@neo4j",
-                "rows": 31681,
+                "rows": 29087,
                 "pageCacheHitRatio": 0.0,
                 "pageCacheHits": 0
               }
@@ -489,7 +584,7 @@
               "orders_together"
             ],
             "operatorType": "EagerAggregation@neo4j",
-            "rows": 4459,
+            "rows": 3992,
             "pageCacheHitRatio": 0.0,
             "pageCacheHits": 0
           }

@@ -27,8 +27,7 @@ headphones={i for i,r in items.items() if cats[r['category_id']]=='headphones'}
 expected=Counter()
 for basket in per_order.values():
  if basket & headphones:
-  for i in basket:
-   if basket & (headphones - {i}): expected[i]+=1
+  expected.update(basket - headphones)
 expected=[dict(item_id=i,name=items[i]['name'],orders_together=n) for i,n in sorted(expected.items(),key=lambda x:(-x[1],x[0]))[:3]]
 collision_examples=[{'order_id':int(oid),'headphone_items':sorted(basket & headphones),'other_item':min(basket-headphones)} for oid,basket in per_order.items() if len(basket & headphones)>1 and basket-headphones]
 d=GraphDatabase.driver(os.getenv('NEO4J_URI','bolt://localhost:7687'),auth=(os.getenv('NEO4J_USER','neo4j'),os.environ['NEO4J_PASSWORD']))

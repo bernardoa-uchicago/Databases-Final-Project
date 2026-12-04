@@ -18,6 +18,7 @@ class BenchmarkTests(unittest.TestCase):
         runner = object.__new__(benchmark.Runner)
         runner.calls = []
         runner.redis = Mock()
+        runner.stock_scan_count = 1000
         # SCAN can return duplicates. MySQL details must use Redis stock.
         keys = [f'stock:{n}' for n in range(2001)] + ['stock:0']
         runner.redis.scan_iter.return_value = iter(keys)
@@ -26,6 +27,8 @@ class BenchmarkTests(unittest.TestCase):
         runner.query = Mock(return_value=[{'variant_id': 0}, {'variant_id': 2000}])
         self.assertEqual(runner.task(3), [
             {'variant_id': 0, 'stock_quantity': 4}, {'variant_id': 2000, 'stock_quantity': 4}])
+        runner.redis.scan_iter.assert_called_once_with(match='stock:*', count=1000)
+        self.assertIn('COUNT 1000', runner.calls[0]['commands'][0])
         runner.redis.mget.assert_called_once_with(keys)
         self.assertEqual(runner.query.call_args.args[1], [0, 2000])
 
@@ -96,11 +99,13 @@ class BenchmarkTests(unittest.TestCase):
         runner.find = Mock(return_value=[])
         runner.task(4)
         alternatives = runner.find.call_args.args[1]['$or']
-        pattern = alternatives[1]['available_colors']['$regex']
-        self.assertTrue(re.search(pattern, 'aqua blue'))
-        self.assertTrue(re.search(pattern, 'navy blue'))
-        self.assertFalse(re.search(pattern, 'Blue'))
-        self.assertFalse(re.search(pattern, 'red'))
+        color_filter = alternatives[1]['available_colors']
+        self.assertEqual(color_filter, {'$regex': 'blue', '$options': 'i'})
+        pattern = re.compile(color_filter['$regex'], re.IGNORECASE)
+        self.assertTrue(pattern.search('aqua blue'))
+        self.assertTrue(pattern.search('navy blue'))
+        self.assertTrue(pattern.search('Blue'))
+        self.assertFalse(pattern.search('red'))
         self.assertEqual(alternatives[0], {'available_sizes': 'L'})
 
     def test_search_splits_terms_and_keeps_period_boundaries(self):
